@@ -13,6 +13,7 @@ using ScrcpyLauncher.Models;
 using ScrcpyLauncher.Services;
 using Windows.Foundation;
 using Windows.Graphics;
+using Windows.Storage.Streams;
 using Windows.UI;
 using WinRT.Interop;
 
@@ -42,6 +43,11 @@ public sealed partial class MainWindow : Window
     private IReadOnlyList<AndroidApp> _allApps = [];
     private DeviceInfo? _device;
     private ScrcpyAudioSession? _audioSession;
+    private ScrcpyControlSession? _controlSession;
+    private WirelessPairingService? _pairing;
+    private CancellationTokenSource? _pairingCts;
+    private bool _pairDialogOpen;
+
     private MediaSnapshot? _mediaSnapshot;
     private CancellationTokenSource? _appsCts;
     private CancellationTokenSource? _mediaPollCts;
@@ -87,6 +93,7 @@ public sealed partial class MainWindow : Window
         _itemMenu.Opening += ItemMenu_Opening;
 
         HostArea.SizeChanged += (_, _) => LayoutCurrentSession();
+        ControlHost.SizeChanged += (_, _) => LayoutControlSession();
         AppTitleBar.SizeChanged += (_, _) => AlignSidebarHeader();
         SidebarHeader.SizeChanged += (_, _) => AlignAppTitle();
         HostCard.SizeChanged += (_, _) => AlignAppTitle();
@@ -110,6 +117,7 @@ public sealed partial class MainWindow : Window
 
         RefreshSidebarState();
         UpdateAudioCaptureButton();
+        UpdateControlButton();
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -117,6 +125,7 @@ public sealed partial class MainWindow : Window
         RootGrid.XamlRoot.Changed += (_, _) =>
         {
             LayoutCurrentSession();
+            LayoutControlSession();
             AlignAppTitle();
         };
         UpdateCaptionButtonColors();
@@ -194,6 +203,20 @@ public sealed partial class MainWindow : Window
         }
         if (_devices.Count == 0) DeviceMenu.Items.Add(new MenuFlyoutItem { Text = "No devices connected", IsEnabled = false });
 
+        // Without a usable device, offer QR-code wireless pairing (wireless debugging).
+        if (_device is not { IsReady: true } && _deviceService.AdbPath is not null)
+        {
+            DeviceMenu.Items.Add(new MenuFlyoutSeparator());
+            var pair = new MenuFlyoutItem
+            {
+                Text = "Pair with QR code…",
+                Icon = new FontIcon { Glyph = "\uED14" },
+                IsEnabled = _pairing is null,
+            };
+            pair.Click += async (_, _) => await PairDeviceAsync();
+            DeviceMenu.Items.Add(pair);
+        }
+
         DeviceMenu.Items.Add(new MenuFlyoutSeparator());
         var refresh = new MenuFlyoutItem { Text = "Refresh devices", Icon = new FontIcon { Glyph = "\uE72C" } };
         refresh.Click += async (_, _) => await RefreshDevicesAsync();
@@ -205,6 +228,138 @@ public sealed partial class MainWindow : Window
             await LoadAppsAsync();
         };
         DeviceMenu.Items.Add(reload);
+    }
+
+    /// <summary>
+    /// Pairs a phone or tablet over wireless debugging: shows a QR code, discovers the device's
+    /// pairing service, then pairs and connects with adb.
+    /// </summary>
+    private async Task PairDeviceAsync()
+    {
+        if (_pairing is not null) return;
+        if (_deviceService.AdbPath is not { } adbPath)
+        {
+            ShowStatus("adb not found", "Wireless pairing needs adb.", InfoBarSeverity.Error);
+            return;
+        }
+
+        WirelessPairingService service;
+        try
+        {
+            service = new WirelessPairingService();
+        }
+        catch (Exception ex)
+        {
+            ShowStatus("Could not start wireless pairing", ex.Message, InfoBarSeverity.Error);
+            return;
+        }
+
+        var cts = new CancellationTokenSource();
+        _pairing = service;
+        _pairingCts = cts;
+
+        PairQrImage.Source = null;
+        PairStatusText.Text = "Starting wireless pairing…";
+        PairProgressRing.IsActive = true;
+
+        try
+        {
+            try
+            {
+                PairQrImage.Source = await CreateBitmapAsync(service.CreateQrPng());
+            }
+            catch (Exception ex)
+            {
+                ShowStatus("Could not create the QR code", ex.Message, InfoBarSeverity.Error);
+                return;
+            }
+
+            PairStatusText.Text = "Scan the code with your phone or tablet.";
+            PairDialog.XamlRoot = RootGrid.XamlRoot;
+            _pairDialogOpen = true;
+            IAsyncOperation<ContentDialogResult> dialogTask;
+            try
+            {
+                dialogTask = PairDialog.ShowAsync();
+            }
+            catch (Exception ex)
+            {
+                _pairDialogOpen = false;
+                ShowStatus("Could not show the pairing dialog", ex.Message, InfoBarSeverity.Error);
+                return;
+            }
+
+            try
+            {
+                var progress = new Progress<string>(message =>
+                    DispatcherQueue.TryEnqueue(() => PairStatusText.Text = message));
+                var result = await service.PairAndConnectAsync(adbPath, progress, cts.Token);
+                PairProgressRing.IsActive = false;
+
+                if (result.ConnectEndPoint is null)
+                {
+                    PairStatusText.Text = "Paired, but the wireless debugging port wasn't found. Check Wireless debugging on the phone, then use Refresh devices.";
+                    ShowStatus("Paired, not connected", "The device was paired but did not advertise its wireless debugging port. On the phone, open Wireless debugging and note the IP address and port, then run \"adb connect\" with them.", InfoBarSeverity.Warning);
+                }
+                else
+                {
+                    PairStatusText.Text = "Paired and connected. Refreshing devices…";
+                    await RefreshDevicesAsync();
+                    PairStatusText.Text = "Paired and connected.";
+                    await Task.Delay(TimeSpan.FromMilliseconds(1200), cts.Token);
+                    if (_pairDialogOpen) PairDialog.Hide();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // The dialog was closed or the window is shutting down.
+            }
+            catch (Exception ex)
+            {
+                PairProgressRing.IsActive = false;
+                PairStatusText.Text = ex.Message;
+                ShowStatus("Wireless pairing failed", ex.Message, InfoBarSeverity.Error);
+            }
+
+            try { await dialogTask; } catch (Exception) { /* already closed */ }
+        }
+        finally
+        {
+            PairProgressRing.IsActive = false;
+            _pairDialogOpen = false;
+            if (ReferenceEquals(_pairing, service))
+            {
+                _pairing = null;
+                service.Dispose();
+            }
+            if (ReferenceEquals(_pairingCts, cts)) _pairingCts = null;
+            cts.Dispose();
+        }
+    }
+
+    private void PairDialog_Closed(ContentDialog sender, ContentDialogClosedEventArgs args)
+    {
+        _pairDialogOpen = false;
+        var cts = _pairingCts;
+        if (cts is null) return;
+        try { cts.Cancel(); } catch (ObjectDisposedException) { /* already finished */ }
+    }
+
+    private static async Task<BitmapImage> CreateBitmapAsync(byte[] png)
+    {
+        using var stream = new InMemoryRandomAccessStream();
+        using (var writer = new DataWriter(stream))
+        {
+            writer.WriteBytes(png);
+            await writer.StoreAsync();
+            await writer.FlushAsync();
+            writer.DetachStream();
+        }
+
+        stream.Seek(0);
+        var bitmap = new BitmapImage();
+        await bitmap.SetSourceAsync(stream);
+        return bitmap;
     }
 
     private async void BackButton_Click(object sender, RoutedEventArgs e)
@@ -275,7 +430,9 @@ public sealed partial class MainWindow : Window
     private async Task SelectDeviceAsync(DeviceInfo? device)
     {
         var changed = device?.Serial != _device?.Serial || device?.State != _device?.State;
+        if (changed) EndControlSession();
         _device = device;
+        UpdateControlButton();
         ToolTipService.SetToolTip(DeviceButton, device?.Display ?? "No device");
         DeviceNameText.Text = device?.Name ?? "No device";
         DeviceStatusDot.Visibility = device is { IsReady: true } ? Visibility.Collapsed : Visibility.Visible;
@@ -545,6 +702,118 @@ public sealed partial class MainWindow : Window
             ? $"scrcpy exited unexpectedly (code {exitCode?.ToString() ?? "unknown"})."
             : LastLines(log, 4);
         ShowStatus("Audio capture stopped", details, InfoBarSeverity.Warning);
+    }
+
+    private async void ControlButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ControlButton.IsChecked == true) await StartControlSessionAsync();
+        else EndControlSession();
+    }
+
+    /// <summary>
+    /// Starts an input-only scrcpy session (no video, no audio) whose window is embedded in the sidebar,
+    /// so scrcpy's uhid mouse capture works like it does for a mirrored app.
+    /// </summary>
+    private async Task StartControlSessionAsync()
+    {
+        if (_device is not { IsReady: true } device || _deviceService.ScrcpyPath is not { } scrcpyPath)
+        {
+            UpdateControlButton();
+            ShowStatus("No device", "Select a connected device to control.", InfoBarSeverity.Warning);
+            return;
+        }
+
+        EndControlSession();
+
+        var session = new ScrcpyControlSession(device.Serial);
+        _controlSession = session;
+        session.Exited += ControlSession_Exited;
+        try
+        {
+            session.Start(scrcpyPath);
+        }
+        catch (Exception ex)
+        {
+            session.Exited -= ControlSession_Exited;
+            _controlSession = null;
+            UpdateControlButton();
+            ShowStatus("Failed to start control session", ex.Message, InfoBarSeverity.Error);
+            return;
+        }
+        UpdateControlButton();
+
+        var hwnd = await session.WaitForWindowAsync(TimeSpan.FromSeconds(10));
+        if (!ReferenceEquals(_controlSession, session)) return;
+        if (hwnd == IntPtr.Zero)
+        {
+            EndControlSession();
+            ShowStatus("Control session failed", "scrcpy did not create a window.", InfoBarSeverity.Error);
+            return;
+        }
+
+        ControlCard.Visibility = Visibility.Visible;
+        ControlHost.UpdateLayout();
+        WindowEmbedder.Embed(hwnd, _hwnd);
+        session.MarkEmbedded(hwnd);
+        LayoutControlSession();
+        UpdateControlButton();
+
+        // Focus the surface so scrcpy captures the pointer immediately (as it does for a mirrored app).
+        if (!_settingsOpen && !WindowEmbedder.Focus(hwnd))
+        {
+            ShowStatus("Could not focus the control surface", "Mouse capture may not work until you click it.", InfoBarSeverity.Warning);
+        }
+    }
+
+    private void EndControlSession()
+    {
+        var session = _controlSession;
+        if (session is null) return;
+
+        _controlSession = null;
+        session.Exited -= ControlSession_Exited;
+        if (session.IsEmbedded)
+        {
+            WindowEmbedder.Hide(session.WindowHandle);
+            WindowEmbedder.Forget(session.WindowHandle);
+        }
+        ControlCard.Visibility = Visibility.Collapsed;
+        UpdateControlButton();
+        _ = CloseControlSessionAsync(session);
+    }
+
+    private static async Task CloseControlSessionAsync(ScrcpyControlSession session)
+    {
+        try { await session.CloseAsync(TimeSpan.FromSeconds(1)); }
+        catch (Exception) { /* best effort */ }
+    }
+
+    private void ControlSession_Exited(object? sender, EventArgs e)
+    {
+        if (sender is not ScrcpyControlSession session) return;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!ReferenceEquals(_controlSession, session)) return;
+            _controlSession = null;
+            session.Exited -= ControlSession_Exited;
+            if (session.IsEmbedded) WindowEmbedder.Forget(session.WindowHandle);
+            ControlCard.Visibility = Visibility.Collapsed;
+            UpdateControlButton();
+            _ = CloseControlSessionAsync(session);
+        });
+    }
+
+    private void UpdateControlButton()
+    {
+        var isActive = _controlSession is not null;
+        ControlButton.IsChecked = isActive;
+        var hasDevice = _device is { IsReady: true } && _deviceService.ScrcpyPath is not null;
+        ControlButton.IsEnabled = isActive || hasDevice;
+        var description = isActive
+            ? "Stop controlling device input"
+            : hasDevice ? "Control device input without video" : "Connect a device to control it";
+        ToolTipService.SetToolTip(ControlButton, description);
+        AutomationProperties.SetName(ControlButton, description);
     }
 
     private async Task LoadAppsAsync()
@@ -1116,6 +1385,36 @@ public sealed partial class MainWindow : Window
             if (s != _current && s.IsEmbedded) WindowEmbedder.Hide(s.WindowHandle);
         }
         LayoutCurrentSession();
+        LayoutControlSession();
+    }
+
+    private void LayoutControlSession()
+    {
+        if (_controlSession is not { IsEmbedded: true } session) return;
+        var (x, y, width, height) = GetControlHostRect();
+        if (width <= 0 || height <= 0) return;
+        WindowEmbedder.Place(session.WindowHandle, _hwnd, x, y, width, height, GetControlHostCornerRadius());
+    }
+
+    /// <summary>Inner corner radius of the control card (outer radius minus border), in physical pixels.</summary>
+    private int GetControlHostCornerRadius()
+    {
+        if (ControlCard.XamlRoot is null) return 0;
+        var inner = ControlCard.CornerRadius.TopLeft - Math.Max(ControlCard.BorderThickness.Left, ControlCard.BorderThickness.Top);
+        return (int)Math.Round(Math.Max(0, inner) * ControlCard.XamlRoot.RasterizationScale);
+    }
+
+    /// <summary>Control host bounds in physical pixels, relative to the window client area.</summary>
+    private (int X, int Y, int Width, int Height) GetControlHostRect()
+    {
+        if (ControlHost.XamlRoot is null) return (0, 0, 0, 0);
+        var scale = ControlHost.XamlRoot.RasterizationScale;
+        var origin = ControlHost.TransformToVisual(null).TransformPoint(new Point(0, 0));
+        return (
+            (int)Math.Round(origin.X * scale),
+            (int)Math.Round(origin.Y * scale),
+            (int)Math.Round(ControlHost.ActualWidth * scale),
+            (int)Math.Round(ControlHost.ActualHeight * scale));
     }
 
     /// <summary>
@@ -1143,6 +1442,10 @@ public sealed partial class MainWindow : Window
     {
         _layoutTimer.Stop();
         _shortcuts.Dispose();
+        _pairingCts?.Cancel();
+        _pairingCts = null;
+        _pairing?.Dispose();
+        _pairing = null;
         _appsCts?.Cancel();
         _mediaPollCts?.Cancel();
         var sessions = _sessions.ToList();
@@ -1155,6 +1458,12 @@ public sealed partial class MainWindow : Window
             audioSession.Exited -= AudioCapture_Exited;
             _audioSession = null;
             closeTasks.Add(Task.Run(audioSession.CloseAsync));
+        }
+        if (_controlSession is { } controlSession)
+        {
+            controlSession.Exited -= ControlSession_Exited;
+            _controlSession = null;
+            closeTasks.Add(Task.Run(() => controlSession.CloseAsync(TimeSpan.FromSeconds(1))));
         }
         // Close scrcpy before our window (their parent) is destroyed.
         Task.WaitAll(closeTasks.ToArray(), TimeSpan.FromSeconds(3));

@@ -5,10 +5,11 @@ A portable WinUI 3 desktop app that mirrors individual Android apps with [scrcpy
 The layout is inspired by the Arc and Zen browsers:
 
 - **Title bar**
-  - Device button: shows the device name. Its dropdown selects the device and can refresh devices or reload the app list.
+  - Device button: shows the device name. Its dropdown selects the device, can refresh devices or reload the app list, and offers **Pair with QR code** when no usable device is connected.
   - **Settings** button (gear): opens the settings view in the main area
   - The current app's name, left-aligned above the mirror view
   - Android **Back** button (a rounded chevron), aligned with the sidebar's right edge; it sends `KEYCODE_BACK` to the current app's display
+  - **Control** button (cursor icon) beside it: starts an input-only session with no video; its surface is embedded in the sidebar and the button highlights while it is active
 - **Keyboard shortcuts** (these work even while the mirrored app has focus, and aren't forwarded to the device)
   - `Ctrl+T` (or `Ctrl+F`): focus the search box
   - `Ctrl+W`: close the current app (or the settings view)
@@ -16,6 +17,7 @@ The layout is inspired by the Arc and Zen browsers:
   - **Search** box ("Open an app", localized), aligned with the top of the mirror view: click it or type to see installed apps (icon + name). Enter launches the best match.
   - **Pinned apps**: a grid of icon tiles that can be rearranged by dragging. An accent border marks the app on screen.
   - **Running apps**: unpinned sessions, each with an icon, its name, and ✕ to close it
+  - **Input control**: while the control session is active, an embedded surface below the running apps receives keyboard, mouse, and gamepad input; press `Alt` to release the captured mouse
   - **Audio capture**: starts for the selected device at launch; the footer button shows whether it is active and toggles capture
   - **Media card**: shows the active Android media session's artwork, title, and playback controls; click the artwork to open its app in scrcpy
   - Right-click a tile or running app to **Pin/Unpin**, **Relaunch** (or **Launch**), or **Close** it. **Hide** removes it from the sidebar and search (restore it in Settings). **Capture mouse** launches that app with `-M` (UHID mouse, captured) from its next launch; press Alt to release the mouse.
@@ -28,6 +30,7 @@ The layout is inspired by the Arc and Zen browsers:
 - Windows 10 1809+ (x64 or ARM64)
 - `scrcpy` with `-x` / `--flex-display` support on `PATH` (tested with 5.0.1; `winget install Genymobile.scrcpy`). `adb` is used from `PATH` or from scrcpy's folder.
 - Android device with USB debugging enabled. Virtual displays need Android 10+, and Android 13+ is recommended.
+- QR-code wireless pairing needs Android 11+ with Wireless debugging, and the phone on the same network as the PC.
 
 ## Build & run
 
@@ -99,7 +102,7 @@ scrcpy --serial=<id> --new-display=/<dpi> -x --no-vd-system-decorations --window
 ```
 
 - No display size is passed; the launcher uses a calibrated density of 180 dpi. The launcher sizes the scrcpy *window*, and with `-x` the virtual display follows it, so Android content keeps its logical size on high-DPI screens.
-- The window starts off-screen. The launcher finds it by its unique title, re-parents it into the main view (`SetParent`, `WS_CHILD`), and keeps it sized to that view. A one-time window region (`SetWindowRgn`) rounds all four corners to match the view card. It's rebuilt only when the size changes, so there's no per-frame cost.
+- The window starts off-screen. The launcher finds it by its unique title, positions it as an owned popup over the main view, and keeps it sized to that view. A one-time window region (`SetWindowRgn`) rounds all four corners to match the view card. It's rebuilt only when the size changes, so there's no per-frame cost.
 - `--no-vd-system-decorations` hides the Android status and navigation bars.
 - `-K` uses UHID keyboard input (physical keyboard simulation). Apps with **Capture mouse** enabled also get `-M` (UHID mouse; scrcpy captures the pointer until Alt is pressed).
 - `--mouse-bind=+hbn:bhsn` sets up the mouse:
@@ -108,7 +111,18 @@ scrcpy --serial=<id> --new-display=/<dpi> -x --no-vd-system-decorations --window
   - With Shift held, scrcpy's default bindings apply.
 - `--no-audio` disables audio forwarding. The app list comes from `scrcpy --list-apps` and is decoded as UTF-8, where `*` marks system apps. Closing a session (or the launcher) closes scrcpy gracefully, which removes the virtual display.
 - A separate `scrcpy --serial=<id> --no-video --no-window --no-control` process captures device audio, independently of app windows. The launcher starts it for the selected device and stops it when toggled off, when switching devices, or on exit.
+- The footer's cursor button starts an input-only session (`--no-video --no-audio -KMG`). The launcher embeds the resulting scrcpy window over the sidebar's **Input control** card and focuses it, so scrcpy's UHID mouse capture works as it does for a mirrored app. The session stays active until the button is toggled off, the device changes, or scrcpy exits. Press `Alt` to release the captured mouse.
 - The sidebar media card polls the active media-key session through the on-device helper and uses `cmd media_session dispatch` for playback controls. Artwork is cached under `%LOCALAPPDATA%\ScrcpyLauncher\MediaCache`.
+
+### Wireless debugging (QR pairing)
+
+When no usable device is connected, the device menu offers **Pair with QR code…**. The launcher:
+
+1. Shows a QR code containing a random mDNS service name and pairing password (`WIFI:T:ADB;S:<name>;P:<password>;;`).
+2. Browses `_adb-tls-pairing._tcp` for the phone's advertisement of that name, then runs `adb pair <ip>:<port> <password>`.
+3. Discovers the phone's `_adb-tls-connect._tcp` port and runs `adb connect <ip>:<port>`, then refreshes the device list.
+
+The phone and PC must be on the same network, with **Wireless debugging** enabled on the phone (Android 11+), and mDNS (UDP 5353) must not be blocked by the firewall. If the connect port isn't found automatically, open Wireless debugging on the phone and use its IP address and port with `adb connect`.
 
 ### App icons
 

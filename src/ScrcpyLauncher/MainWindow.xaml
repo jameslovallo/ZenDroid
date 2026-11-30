@@ -78,6 +78,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <!--  Search: filter apps, or press Enter with no match to search the web  -->
@@ -286,15 +287,51 @@
                     </ListView.ItemTemplate>
                 </ListView>
 
+                <!--  Input-only control surface (embedded scrcpy window), below running apps  -->
+                <Border
+                    x:Name="ControlCard"
+                    Grid.Row="4"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource OverlayCornerRadius}"
+                    Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel
+                            Margin="10,7,10,4"
+                            Orientation="Horizontal"
+                            Spacing="6">
+                            <PathIcon
+                                Width="14"
+                                Height="14"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Data="M5.5 3.48325C5.5 2.23498 6.93571 1.53286 7.92098 2.29927L21.4353 12.8116C22.5626 13.6885 21.9425 15.4956 20.5143 15.4956H13.6619C13.1574 15.4956 12.6806 15.7264 12.3676 16.1222L8.17661 21.4224C7.2945 22.538 5.5 21.9142 5.5 20.492L5.5 3.48325ZM20.5143 13.9956L7 3.48325L7 20.492L11.191 15.1918C11.7884 14.4363 12.6987 13.9956 13.6619 13.9956H20.5143Z" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Input control" />
+                        </StackPanel>
+                        <Grid
+                            x:Name="ControlHost"
+                            Grid.Row="1"
+                            Height="150" />
+                    </Grid>
+                </Border>
+
                 <InfoBar
                     x:Name="StatusBar"
-                    Grid.Row="4"
+                    Grid.Row="5"
                     IsClosable="True"
                     IsOpen="False" />
 
                 <Border
                     x:Name="MediaCard"
-                    Grid.Row="5"
+                    Grid.Row="6"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -393,7 +430,7 @@
                 </Border>
 
                 <!--  Footer: settings and audio (left), and Android Back (right)  -->
-                <Grid Grid.Row="6">
+                <Grid Grid.Row="7">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
@@ -420,25 +457,43 @@
                                 Glyph="&#xE74F;" />
                         </Button>
                     </StackPanel>
-                    <Button
-                        x:Name="BackButton"
+                    <StackPanel
                         Grid.Column="2"
-                        HorizontalAlignment="Right"
-                        AutomationProperties.Name="Back"
-                        Click="BackButton_Click"
-                        IsEnabled="False"
-                        Style="{StaticResource SubtleButtonStyle}"
-                        ToolTipService.ToolTip="Back">
+                        Orientation="Horizontal">
+                        <ToggleButton
+                            x:Name="ControlButton"
+                            Width="32"
+                            Height="32"
+                            MinWidth="0"
+                            Padding="4"
+                            AutomationProperties.Name="Control device input"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="ControlButton_Click"
+                            ToolTipService.ToolTip="Control device input without video">
+                            <PathIcon
+                                Width="16"
+                                Height="16"
+                                Data="M5.5 3.48325C5.5 2.23498 6.93571 1.53286 7.92098 2.29927L21.4353 12.8116C22.5626 13.6885 21.9425 15.4956 20.5143 15.4956H13.6619C13.1574 15.4956 12.6806 15.7264 12.3676 16.1222L8.17661 21.4224C7.2945 22.538 5.5 21.9142 5.5 20.492L5.5 3.48325ZM20.5143 13.9956L7 3.48325L7 20.492L11.191 15.1918C11.7884 14.4363 12.6987 13.9956 13.6619 13.9956H20.5143Z" />
+                        </ToggleButton>
+                        <Button
+                            x:Name="BackButton"
+                            AutomationProperties.Name="Back"
+                            Click="BackButton_Click"
+                            IsEnabled="False"
+                            Style="{StaticResource SubtleButtonStyle}"
+                            ToolTipService.ToolTip="Back">
                         <!--  Play glyph rotated 180° = left-pointing (back) triangle  -->
-                        <FontIcon
-                            FontSize="16"
-                            Glyph="&#xE768;"
-                            RenderTransformOrigin="0.5,0.5">
-                            <FontIcon.RenderTransform>
-                                <RotateTransform Angle="180" />
-                            </FontIcon.RenderTransform>
-                        </FontIcon>
-                    </Button>
+                            <FontIcon
+                                FontSize="16"
+                                Glyph="&#xE768;"
+                                RenderTransformOrigin="0.5,0.5">
+                                <FontIcon.RenderTransform>
+                                    <RotateTransform Angle="180" />
+                                </FontIcon.RenderTransform>
+                            </FontIcon>
+                        </Button>
+                    </StackPanel>
                 </Grid>
             </Grid>
 
@@ -636,5 +691,42 @@
                 </Grid>
             </Border>
         </Grid>
+
+        <ContentDialog
+            x:Name="PairDialog"
+            Title="Pair with QR code"
+            CloseButtonText="Cancel"
+            Closed="PairDialog_Closed"
+            DefaultButton="Close">
+            <StackPanel
+                MaxWidth="360"
+                Spacing="12">
+                <TextBlock
+                    Text="On your phone or tablet, open Developer options → Wireless debugging, tap Pair device with QR code, then scan this code."
+                    TextWrapping="Wrap" />
+                <Border
+                    Padding="10"
+                    HorizontalAlignment="Center"
+                    Background="White"
+                    CornerRadius="8">
+                    <Image
+                        x:Name="PairQrImage"
+                        Width="232"
+                        Height="232" />
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ProgressRing
+                        x:Name="PairProgressRing"
+                        Width="16"
+                        Height="16"
+                        IsActive="True" />
+                    <TextBlock
+                        x:Name="PairStatusText"
+                        VerticalAlignment="Center"
+                        Text="Waiting for your device…"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+        </ContentDialog>
     </Grid>
 </Window>
