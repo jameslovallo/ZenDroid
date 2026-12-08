@@ -56,6 +56,9 @@ public sealed partial class MainWindow : Window
     private bool _syncingSelection;
     private bool _searchFocusFromUser;
     private bool _settingsOpen;
+    private bool _isFullscreen;
+    private RectInt32? _windowedBounds;
+    private bool _wasMaximized;
 
     public MainWindow()
     {
@@ -118,6 +121,7 @@ public sealed partial class MainWindow : Window
         RefreshSidebarState();
         UpdateAudioCaptureButton();
         UpdateControlButton();
+        UpdateFullscreenButton();
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -131,6 +135,9 @@ public sealed partial class MainWindow : Window
         UpdateCaptionButtonColors();
         AlignSidebarHeader();
         AlignAppTitle();
+
+        // WinUI initially focuses the first focusable control, which is now the title bar's back button.
+        SearchBox.Focus(FocusState.Programmatic);
 
         if (_deviceService.ScrcpyPath is null)
         {
@@ -168,6 +175,8 @@ public sealed partial class MainWindow : Window
         var contentLeft = Sidebar.Padding.Left - DeviceButton.Padding.Left - DeviceButton.BorderThickness.Left;
         var contentRight = SidebarColumn.ActualWidth - Sidebar.Padding.Right;
         var indent = contentLeft - naturalLeft;
+        // Don't pull the device picker over the title bar's built-in back button.
+        if (AppTitleBar.IsBackButtonVisible) indent = Math.Max(0, indent);
         var width = Math.Max(0, contentRight - naturalLeft - indent);
         if (Math.Abs(SidebarHeader.Margin.Left - indent) > 0.5) SidebarHeader.Margin = new Thickness(indent, 0, 0, 0);
         if (Math.Abs(SidebarHeader.Width - width) > 0.5 || double.IsNaN(SidebarHeader.Width)) SidebarHeader.Width = width;
@@ -362,7 +371,71 @@ public sealed partial class MainWindow : Window
         return bitmap;
     }
 
-    private async void BackButton_Click(object sender, RoutedEventArgs e)
+    private void FullscreenButton_Click(object sender, RoutedEventArgs e) => ToggleFullscreen();
+
+    private void ToggleFullscreen()
+    {
+        if (_isFullscreen) ExitFullscreen();
+        else EnterFullscreen();
+    }
+
+    private void EnterFullscreen()
+    {
+        if (_isFullscreen) return;
+        _isFullscreen = true;
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            _wasMaximized = presenter.State == OverlappedPresenterState.Maximized;
+            _windowedBounds = _wasMaximized
+                ? null
+                : new RectInt32(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
+        }
+        AppTitleBar.Visibility = Visibility.Collapsed;
+        AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+        _shortcuts.SetEscapeAction(() => DispatcherQueue.TryEnqueue(ExitFullscreen));
+        UpdateFullscreenButton();
+    }
+
+    private void ExitFullscreen()
+    {
+        if (!_isFullscreen) return;
+        _isFullscreen = false;
+        _shortcuts.SetEscapeAction(null);
+        AppWindow.SetPresenter(AppWindowPresenterKind.Default);
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            if (_wasMaximized)
+            {
+                presenter.Maximize();
+            }
+            else if (_windowedBounds is { } bounds)
+            {
+                if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
+                AppWindow.MoveAndResize(bounds);
+            }
+        }
+        _windowedBounds = null;
+        AppTitleBar.Visibility = Visibility.Visible;
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        SetTitleBar(AppTitleBar);
+        UpdateCaptionButtonColors();
+        UpdateFullscreenButton();
+        AlignSidebarHeader();
+        AlignAppTitle();
+    }
+
+    private void UpdateFullscreenButton()
+    {
+        FullscreenMaximizeIcon.Visibility = _isFullscreen ? Visibility.Collapsed : Visibility.Visible;
+        FullscreenMinimizeIcon.Visibility = _isFullscreen ? Visibility.Visible : Visibility.Collapsed;
+        var description = _isFullscreen ? "Exit fullscreen" : "Enter fullscreen";
+        ToolTipService.SetToolTip(FullscreenButton, description);
+        AutomationProperties.SetName(FullscreenButton, description);
+    }
+
+    private async void AppTitleBar_BackRequested(TitleBar sender, object args) => await SendBackAsync();
+
+    private async Task SendBackAsync()
     {
         if (_current is not { IsEmbedded: true } session) return;
         WindowEmbedder.Focus(session.WindowHandle);
@@ -666,7 +739,8 @@ public sealed partial class MainWindow : Window
     {
         var isCapturing = _audioSession?.IsRunning == true;
         var hasDevice = _device is { IsReady: true } && _deviceService.ScrcpyPath is not null;
-        AudioCaptureIcon.Glyph = isCapturing ? "\uE767" : "\uE74F";
+        AudioActiveIcon.Visibility = isCapturing ? Visibility.Visible : Visibility.Collapsed;
+        AudioMutedIcon.Visibility = isCapturing ? Visibility.Collapsed : Visibility.Visible;
         AudioCaptureButton.IsEnabled = hasDevice;
         var action = isCapturing ? "Disable" : "Enable";
         var description = hasDevice ? $"{action} device audio capture" : "Connect a device to capture audio";
@@ -1014,7 +1088,7 @@ public sealed partial class MainWindow : Window
 
         PinnedGrid.Visibility = _pinned.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         RunningDivider.Visibility = _pinned.Count > 0 && _running.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        BackButton.IsEnabled = _current is { IsEmbedded: true } && !_settingsOpen;
+        AppTitleBar.IsBackButtonEnabled = _current is { IsEmbedded: true } && !_settingsOpen;
         UpdateAppTitle();
     }
 

@@ -8,8 +8,9 @@ The layout is inspired by the Arc and Zen browsers:
   - Device button: shows the device name. Its dropdown selects the device, can refresh devices or reload the app list, and offers **Pair with QR code** when no usable device is connected.
   - **Settings** button (gear): opens the settings view in the main area
   - The current app's name, left-aligned above the mirror view
-  - Android **Back** button (a rounded chevron), aligned with the sidebar's right edge; it sends `KEYCODE_BACK` to the current app's display
-  - **Control** button (cursor icon) beside it: starts an input-only session with no video; its surface is embedded in the sidebar and the button highlights while it is active
+  - **Back** button in the title bar; sends `KEYCODE_BACK` to the current app's display
+  - **Control** button (cursor icon) in the footer: starts an input-only session with no video; its surface is embedded in the sidebar and the button fills in while it is active
+  - **Fullscreen** button in the footer: toggles true fullscreen; press it again or `Esc` to exit
 - **Keyboard shortcuts** (these work even while the mirrored app has focus, and aren't forwarded to the device)
   - `Ctrl+T` (or `Ctrl+F`): focus the search box
   - `Ctrl+W`: close the current app (or the settings view)

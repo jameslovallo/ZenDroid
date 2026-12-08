@@ -16,12 +16,13 @@ internal sealed class KeyboardShortcuts : IDisposable
     private const int WM_KEYUP = 0x0101;
     private const int WM_SYSKEYDOWN = 0x0104;
     private const int WM_SYSKEYUP = 0x0105;
-    private const int VK_SHIFT = 0x10, VK_CONTROL = 0x11, VK_MENU = 0x12, VK_LWIN = 0x5B, VK_RWIN = 0x5C;
+    private const int VK_SHIFT = 0x10, VK_CONTROL = 0x11, VK_MENU = 0x12, VK_ESCAPE = 0x1B, VK_LWIN = 0x5B, VK_RWIN = 0x5C;
 
     private readonly IntPtr _owner;
     private readonly Dictionary<int, Action> _ctrlShortcuts;
     private readonly HookProc _proc;
     private readonly HashSet<int> _swallowedDown = [];
+    private Action? _escapeAction;
     private IntPtr _hook;
 
     public KeyboardShortcuts(IntPtr owner, Dictionary<int, Action> ctrlShortcuts)
@@ -32,6 +33,9 @@ internal sealed class KeyboardShortcuts : IDisposable
         using var module = Process.GetCurrentProcess().MainModule;
         _hook = SetWindowsHookEx(WH_KEYBOARD_LL, _proc, GetModuleHandle(module?.ModuleName), 0);
     }
+
+    /// <summary>Sets a plain-Escape action that is active only while fullscreen is on.</summary>
+    public void SetEscapeAction(Action? action) => _escapeAction = action;
 
     private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
     {
@@ -45,14 +49,21 @@ internal sealed class KeyboardShortcuts : IDisposable
                 // Swallow the release too, so the target never sees an unmatched key-up.
                 if (_swallowedDown.Remove(vk)) return 1;
             }
-            else if (msg is WM_KEYDOWN or WM_SYSKEYDOWN
-                && _ctrlShortcuts.TryGetValue(vk, out var action)
-                && GetForegroundWindow() == _owner
-                && IsDown(VK_CONTROL) && !IsDown(VK_SHIFT) && !IsDown(VK_MENU) && !IsDown(VK_LWIN) && !IsDown(VK_RWIN))
+            else if ((msg is WM_KEYDOWN or WM_SYSKEYDOWN) && GetForegroundWindow() == _owner)
             {
-                // Ignore auto-repeat; still swallow it.
-                if (_swallowedDown.Add(vk)) action();
-                return 1;
+                if (vk == VK_ESCAPE && _escapeAction is not null)
+                {
+                    if (_swallowedDown.Add(vk)) _escapeAction();
+                    return 1;
+                }
+
+                if (_ctrlShortcuts.TryGetValue(vk, out var action)
+                    && IsDown(VK_CONTROL) && !IsDown(VK_SHIFT) && !IsDown(VK_MENU) && !IsDown(VK_LWIN) && !IsDown(VK_RWIN))
+                {
+                    // Ignore auto-repeat; still swallow it.
+                    if (_swallowedDown.Add(vk)) action();
+                    return 1;
+                }
             }
         }
         return CallNextHookEx(_hook, nCode, wParam, lParam);
