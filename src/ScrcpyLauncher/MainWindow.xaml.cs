@@ -78,7 +78,7 @@ public sealed partial class MainWindow : Window
         SystemBackdrop = new MicaBackdrop();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
         AppWindow.SetIcon(BundledAssets.AppIconPath);
         AppWindow.Resize(new SizeInt32(1400, 900));
         if (AppWindow.Presenter is OverlappedPresenter presenter)
@@ -416,7 +416,7 @@ public sealed partial class MainWindow : Window
         }
         _windowedBounds = null;
         AppTitleBar.Visibility = Visibility.Visible;
-        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
         SetTitleBar(AppTitleBar);
         UpdateCaptionButtonColors();
         UpdateFullscreenButton();

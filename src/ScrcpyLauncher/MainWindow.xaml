@@ -63,7 +63,8 @@
             </TitleBar.LeftHeader>
         </TitleBar>
 
-        <Grid Grid.Row="1">
+        <!--  Same 8px gap above the content as on the sides and bottom; keeps the search box and mirror off the top edge in fullscreen  -->
+        <Grid Grid.Row="1" Margin="0,8,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="SidebarColumn" Width="304" />
                 <ColumnDefinition Width="*" />

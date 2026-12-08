@@ -13,6 +13,8 @@
                 x:Key="RunningTileBackgroundBrush"
                 Opacity="0.18"
                 Color="{ThemeResource SystemAccentColor}" />
+            <!--  Keep the title bar compact even though it hosts the device picker  -->
+            <x:Double x:Key="TitleBarExpandedHeight">32</x:Double>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
