@@ -807,6 +807,8 @@ public sealed partial class MainWindow : Window
     {
         var isActive = _controlSession is not null;
         ControlButton.IsChecked = isActive;
+        ControlOutlineIcon.Visibility = isActive ? Visibility.Collapsed : Visibility.Visible;
+        ControlFilledIcon.Visibility = isActive ? Visibility.Visible : Visibility.Collapsed;
         var hasDevice = _device is { IsReady: true } && _deviceService.ScrcpyPath is not null;
         ControlButton.IsEnabled = isActive || hasDevice;
         var description = isActive

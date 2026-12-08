@@ -301,26 +301,12 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <StackPanel
+                        <TextBlock
                             Margin="10,7,10,4"
-                            Orientation="Horizontal"
-                            Spacing="6">
-                            <Viewbox
-                                Width="16"
-                                Height="16"
-                                VerticalAlignment="Center">
-                                <PathIcon
-                                    Width="24"
-                                    Height="24"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Data="M5.5 3.48325C5.5 2.23498 6.93571 1.53286 7.92098 2.29927L21.4353 12.8116C22.5626 13.6885 21.9425 15.4956 20.5143 15.4956H13.6619C13.1574 15.4956 12.6806 15.7264 12.3676 16.1222L8.17661 21.4224C7.2945 22.538 5.5 21.9142 5.5 20.492L5.5 3.48325ZM20.5143 13.9956L7 3.48325L7 20.492L11.191 15.1918C11.7884 14.4363 12.6987 13.9956 13.6619 13.9956H20.5143Z" />
-                            </Viewbox>
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="Input control" />
-                        </StackPanel>
+                            HorizontalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="Click to control, L Alt to exit" />
                         <Grid
                             x:Name="ControlHost"
                             Grid.Row="1"
@@ -476,14 +462,32 @@
                             BorderThickness="0"
                             Click="ControlButton_Click"
                             ToolTipService.ToolTip="Control device input without video">
+                            <ToggleButton.Resources>
+                                <!--  Active state is shown by the filled icon, not an accent backdrop  -->
+                                <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="Transparent" />
+                                <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="Transparent" />
+                                <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="Transparent" />
+                                <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{ThemeResource TextFillColorPrimary}" />
+                                <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{ThemeResource TextFillColorPrimary}" />
+                                <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{ThemeResource TextFillColorSecondary}" />
+                            </ToggleButton.Resources>
                             <Viewbox
                                 Width="20"
                                 Height="20"
                                 VerticalAlignment="Center">
-                                <PathIcon
-                                    Width="24"
-                                    Height="24"
-                                    Data="M5.5 3.48325C5.5 2.23498 6.93571 1.53286 7.92098 2.29927L21.4353 12.8116C22.5626 13.6885 21.9425 15.4956 20.5143 15.4956H13.6619C13.1574 15.4956 12.6806 15.7264 12.3676 16.1222L8.17661 21.4224C7.2945 22.538 5.5 21.9142 5.5 20.492L5.5 3.48325ZM20.5143 13.9956L7 3.48325L7 20.492L11.191 15.1918C11.7884 14.4363 12.6987 13.9956 13.6619 13.9956H20.5143Z" />
+                                <Grid Width="24" Height="24">
+                                    <PathIcon
+                                        x:Name="ControlOutlineIcon"
+                                        Width="24"
+                                        Height="24"
+                                        Data="M5.5 3.48325C5.5 2.23498 6.93571 1.53286 7.92098 2.29927L21.4353 12.8116C22.5626 13.6885 21.9425 15.4956 20.5143 15.4956H13.6619C13.1574 15.4956 12.6806 15.7264 12.3676 16.1222L8.17661 21.4224C7.2945 22.538 5.5 21.9142 5.5 20.492L5.5 3.48325ZM20.5143 13.9956L7 3.48325L7 20.492L11.191 15.1918C11.7884 14.4363 12.6987 13.9956 13.6619 13.9956H20.5143Z" />
+                                    <PathIcon
+                                        x:Name="ControlFilledIcon"
+                                        Width="24"
+                                        Height="24"
+                                        Data="M5.5 3.48325C5.5 2.23498 6.93571 1.53286 7.92098 2.29927L21.4353 12.8116C22.5626 13.6885 21.9425 15.4956 20.5143 15.4956H13.6619C13.1574 15.4956 12.6806 15.7264 12.3676 16.1222L8.17661 21.4224C7.2945 22.538 5.5 21.9142 5.5 20.492L5.5 3.48325Z"
+                                        Visibility="Collapsed" />
+                                </Grid>
                             </Viewbox>
                         </ToggleButton>
                         <Button
