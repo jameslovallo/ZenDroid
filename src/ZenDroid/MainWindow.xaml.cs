@@ -1324,7 +1324,14 @@ public sealed partial class MainWindow : Window
             return existing;
         }
 
-        var session = new ScrcpySession(app, serial, _settings.CaptureMouseApps.Contains(app.Package), GetDisplayDpi());
+        var (_, _, targetWidth, targetHeight) = GetHostRect();
+        var session = new ScrcpySession(
+            app,
+            serial,
+            _settings.CaptureMouseApps.Contains(app.Package),
+            GetDisplayDpi(),
+            targetWidth,
+            targetHeight);
         session.Exited += Session_Exited;
         _sessions.Add(session);
         ActivateSession(session);

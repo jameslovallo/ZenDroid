@@ -21,12 +21,20 @@ public sealed partial class ScrcpySession : INotifyPropertyChanged
     private Process? _process;
     private string _status = "Starting…";
 
-    public ScrcpySession(AndroidApp app, string serial, bool captureMouse = false, int displayDpi = 0)
+    public ScrcpySession(
+        AndroidApp app,
+        string serial,
+        bool captureMouse = false,
+        int displayDpi = 0,
+        int displayWidth = 0,
+        int displayHeight = 0)
     {
         App = app;
         Serial = serial;
         CaptureMouse = captureMouse;
         DisplayDpi = displayDpi;
+        DisplayWidth = displayWidth;
+        DisplayHeight = displayHeight;
         WindowTitle = $"ZenDroid-{Guid.NewGuid():N}";
     }
 
@@ -42,6 +50,8 @@ public sealed partial class ScrcpySession : INotifyPropertyChanged
 
     /// <summary>Density forwarded to the virtual display (Android dpi); 0 means scrcpy's default.</summary>
     public int DisplayDpi { get; }
+    public int DisplayWidth { get; }
+    public int DisplayHeight { get; }
     public string Name => App.Name;
     public string Initial => App.Initial;
     public IntPtr WindowHandle { get; private set; }
@@ -70,8 +80,8 @@ public sealed partial class ScrcpySession : INotifyPropertyChanged
     [
         .. CaptureMouse ? ["-M"] : Array.Empty<string>(),
         $"--serial={Serial}",
-        // Density follows the host display scaling. No size: the flex display (-x) follows the window.
-        DisplayDpi > 0 ? $"--new-display=/{DisplayDpi}" : "--new-display",
+        // Start at the host viewport size; the flex display (-x) follows later window resizes.
+        ScrcpyDisplayArguments.BuildNewDisplayArgument(DisplayWidth, DisplayHeight, DisplayDpi),
         "-x",
         "--no-vd-system-decorations",
         "--window-borderless",

@@ -23,7 +23,7 @@ The layout is inspired by the Arc and Zen browsers:
   - **Media card**: shows the active Android media session's artwork, title, and playback controls; click the artwork to open its app in scrcpy
   - Right-click a tile or running app to **Pin/Unpin**, **Relaunch** (or **Launch**), or **Close** it. **Hide** removes it from the sidebar and search (restore it in Settings). **Capture mouse** launches that app with `-M` (UHID mouse, captured) from its next launch; press Alt to release the mouse.
   - The app list contains user apps plus common system apps (Chrome, Settings, Camera, Photos, ...).
-- **Main view**: the selected app's scrcpy window, borderless and embedded in an inset card with all four corners rounded. Each app runs on its own resizable virtual display (`--new-display=/<dpi> -x`), so the Android layout follows the window size at the host display's scaling.
+- **Main view**: the selected app's scrcpy window, borderless and embedded in an inset card with all four corners rounded. Each app runs on its own resizable virtual display (`--new-display=<width>x<height>/<dpi> -x`), initially rendered at the host view's size and then resized with the window.
 - **Settings view**: restore hidden apps, and uninstall apps. Uninstall asks for confirmation first. User apps are removed with `adb uninstall <pkg>`; system apps with `adb shell pm uninstall --user 0 <pkg>`, which removes them for the current user only.
 
 ## Requirements
@@ -51,6 +51,12 @@ To run the per-device settings regression test:
 
 ```powershell
 dotnet run --project tests\AppSettingsPerDevice
+```
+
+To run the scrcpy launch-argument regression test:
+
+```powershell
+dotnet run --project tests\ScrcpyLaunchArguments
 ```
 
 ## Portable build
@@ -103,12 +109,12 @@ Settings are stored under `%LOCALAPPDATA%\ZenDroid`. `settings.json` contains sh
 For each app, the launcher runs:
 
 ```
-scrcpy --serial=<id> --new-display=/<dpi> -x --no-vd-system-decorations --window-borderless
+scrcpy --serial=<id> --new-display=<width>x<height>/<dpi> -x --no-vd-system-decorations --window-borderless
        --window-title=<unique> --start-app=<package> --window-x=-20000 --window-y=-20000
        -K --mouse-bind=+hbn:bhsn --no-audio
 ```
 
-- No display size is passed; the launcher uses a calibrated density of 180 dpi. The launcher sizes the scrcpy *window*, and with `-x` the virtual display follows it, so Android content keeps its logical size on high-DPI screens.
+- The launcher passes the host view's current pixel dimensions and a calibrated density of 180 dpi to `--new-display`, so Android renders at the target size from startup. With `-x`, the virtual display follows subsequent window resizes, keeping Android content at the host display's scaling.
 - The window starts off-screen. The launcher finds it by its unique title, positions it as an owned popup over the main view, and keeps it sized to that view. A one-time window region (`SetWindowRgn`) rounds all four corners to match the view card. It's rebuilt only when the size changes, so there's no per-frame cost.
 - `--no-vd-system-decorations` hides the Android status and navigation bars.
 - `-K` uses UHID keyboard input (physical keyboard simulation). Apps with **Capture mouse** enabled also get `-M` (UHID mouse; scrcpy captures the pointer until Alt is pressed).
