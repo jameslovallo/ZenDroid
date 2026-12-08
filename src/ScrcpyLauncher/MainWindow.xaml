@@ -93,14 +93,13 @@
                     AutomationProperties.Name="Search apps or the web"
                     CornerRadius="{StaticResource OverlayCornerRadius}"
                     GotFocus="SearchBox_GotFocus"
-                    LostFocus="SearchBox_LostFocus"
                     MaxSuggestionListHeight="520"
                     PlaceholderText="Open an app or search the web"
                     QueryIcon="Find"
                     QuerySubmitted="SearchBox_QuerySubmitted"
                     TextChanged="SearchBox_TextChanged"
                     UpdateTextOnSelect="False">
-                    <!--  Uniform stroke instead of the bottom accent line; focus is shown by elevation (shadow + focused fill)  -->
+                    <!--  Uniform stroke instead of the bottom accent line  -->
                     <AutoSuggestBox.Resources>
                         <ResourceDictionary>
                             <ResourceDictionary.ThemeDictionaries>
@@ -125,12 +124,6 @@
                             <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
                         </ResourceDictionary>
                     </AutoSuggestBox.Resources>
-                    <AutoSuggestBox.Shadow>
-                        <ThemeShadow />
-                    </AutoSuggestBox.Shadow>
-                    <AutoSuggestBox.TranslationTransition>
-                        <Vector3Transition Duration="0:0:0.167" />
-                    </AutoSuggestBox.TranslationTransition>
                     <AutoSuggestBox.ItemTemplate>
                         <DataTemplate x:DataType="models:AndroidApp">
                             <Grid Padding="0,4" ColumnSpacing="10">

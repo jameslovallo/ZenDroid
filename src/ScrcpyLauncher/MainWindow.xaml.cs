@@ -136,9 +136,6 @@ public sealed partial class MainWindow : Window
         AlignSidebarHeader();
         AlignAppTitle();
 
-        // WinUI initially focuses the first focusable control, which is now the title bar's back button.
-        SearchBox.Focus(FocusState.Programmatic);
-
         if (_deviceService.ScrcpyPath is null)
         {
             ShowStatus("scrcpy not found", "Install scrcpy and make sure it is on PATH, or set ScrcpyPath in settings.json.", InfoBarSeverity.Error);
@@ -964,21 +961,10 @@ public sealed partial class MainWindow : Window
 
     private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
     {
-        SearchBox.Translation = new System.Numerics.Vector3(0, 0, SearchFocusElevation);
         // Only a click opens the list: focus also returns here when the list closes (Esc) or the window is reactivated.
         if (!_searchFocusFromUser) return;
         _searchFocusFromUser = false;
         OpenSuggestions();
-    }
-
-    // Focus is shown by raising the box (ThemeShadow depth) rather than an accent underline.
-    private const float SearchFocusElevation = 16;
-
-    private void SearchBox_LostFocus(object sender, RoutedEventArgs e)
-    {
-        for (var el = FocusManager.GetFocusedElement(SearchBox.XamlRoot) as DependencyObject; el is not null; el = VisualTreeHelper.GetParent(el))
-            if (el == SearchBox) return;
-        SearchBox.Translation = System.Numerics.Vector3.Zero;
     }
 
     private void OpenSuggestions()
