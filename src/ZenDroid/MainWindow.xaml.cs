@@ -70,10 +70,7 @@ public sealed partial class MainWindow : Window
         _mediaSessionService = new MediaSessionService(_deviceService.AdbPath);
         _hwnd = WindowNative.GetWindowHandle(this);
 
-        if (Enum.TryParse<ElementTheme>(_settings.Theme, ignoreCase: true, out var theme) && theme != ElementTheme.Default)
-        {
-            RootGrid.RequestedTheme = theme;
-        }
+        ApplyTheme();
 
         SystemBackdrop = new MicaBackdrop();
         ExtendsContentIntoTitleBar = true;
@@ -145,6 +142,13 @@ public sealed partial class MainWindow : Window
     }
 
     #region Title bar
+
+    private void ApplyTheme()
+    {
+        RootGrid.RequestedTheme = Enum.TryParse<ElementTheme>(_settings.Theme, ignoreCase: true, out var theme)
+            ? theme
+            : ElementTheme.Default;
+    }
 
     /// <summary>Matches the system caption buttons (min/max/close) to the current light/dark theme.</summary>
     private void UpdateCaptionButtonColors()
@@ -500,7 +504,15 @@ public sealed partial class MainWindow : Window
     private async Task SelectDeviceAsync(DeviceInfo? device)
     {
         var changed = device?.Serial != _device?.Serial || device?.State != _device?.State;
-        if (changed) EndControlSession();
+        if (changed)
+        {
+            EndControlSession();
+            if (device is not null)
+            {
+                _settings.LoadForDevice(device.Serial);
+                ApplyTheme();
+            }
+        }
         _device = device;
         UpdateControlButton();
         ToolTipService.SetToolTip(DeviceButton, device?.Display ?? "No device");

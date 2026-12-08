@@ -2,12 +2,14 @@ using System.Text.Json;
 
 namespace ZenDroid.Services;
 
-/// <summary>Settings stored in settings.json next to the executable, keeping the app portable.</summary>
+/// <summary>Shared and per-device settings stored under the user's local application data directory.</summary>
 public sealed class AppSettings
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+    private static string AppDataDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZenDroid");
+    private string _filePath = FilePath;
 
-    public static string FilePath => Path.Combine(AppContext.BaseDirectory, "settings.json");
+    public static string FilePath => Path.Combine(AppDataDirectory, "settings.json");
 
     /// <summary>Executable name (resolved via PATH) or absolute path.</summary>
     public string ScrcpyPath { get; set; } = "scrcpy";
@@ -81,7 +83,8 @@ public sealed class AppSettings
     {
         try
         {
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, JsonOptions));
+            Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
+            File.WriteAllText(_filePath, JsonSerializer.Serialize(this, JsonOptions));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -89,23 +92,62 @@ public sealed class AppSettings
         }
     }
 
-    public static AppSettings Load()
+    public static AppSettings Load() => LoadFromDirectory(AppDataDirectory, Path.Combine(AppContext.BaseDirectory, "settings.json"));
+
+    internal static AppSettings Load(string appDataDirectory) => LoadFromDirectory(appDataDirectory, null);
+
+    public void LoadForDevice(string serial) => LoadForDevice(serial, AppDataDirectory);
+
+    internal void LoadForDevice(string serial, string appDataDirectory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(serial);
+
+        var shared = LoadFromDirectory(appDataDirectory, null);
+        var devicePath = GetDeviceFilePath(serial, appDataDirectory);
+        var deviceSettings = Read(devicePath) ?? shared;
+        CopyFrom(deviceSettings);
+        ScrcpyPath = shared.ScrcpyPath;
+        AdbPath = shared.AdbPath;
+        _filePath = devicePath;
+    }
+
+    internal static string GetDeviceFilePath(string serial, string appDataDirectory) =>
+        Path.Combine(appDataDirectory, "Devices", $"device-{Uri.EscapeDataString(serial)}.json");
+
+    private static AppSettings LoadFromDirectory(string appDataDirectory, string? legacyFilePath)
+    {
+        var filePath = Path.Combine(appDataDirectory, "settings.json");
+        var settings = Read(filePath) ?? (legacyFilePath is null ? null : Read(legacyFilePath)) ?? new AppSettings();
+        settings._filePath = filePath;
+        if (!File.Exists(filePath)) settings.Save();
+        return settings;
+    }
+
+    private static AppSettings? Read(string filePath)
     {
         try
         {
-            if (File.Exists(FilePath))
-            {
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), JsonOptions) ?? new AppSettings();
-            }
-
-            var defaults = new AppSettings();
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(defaults, JsonOptions));
-            return defaults;
+            return File.Exists(filePath)
+                ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(filePath), JsonOptions)
+                : null;
         }
         catch (Exception)
         {
             // Read-only location or malformed file: fall back to defaults.
-            return new AppSettings();
+            return null;
         }
+    }
+
+    private void CopyFrom(AppSettings other)
+    {
+        ScrcpyPath = other.ScrcpyPath;
+        AdbPath = other.AdbPath;
+        Theme = other.Theme;
+        ExtraScrcpyArgs = other.ExtraScrcpyArgs;
+        PinnedApps = other.PinnedApps;
+        CaptureMouseApps = other.CaptureMouseApps;
+        HiddenApps = other.HiddenApps;
+        ShowAllSystemApps = other.ShowAllSystemApps;
+        SystemAppAllowlist = other.SystemAppAllowlist;
     }
 }

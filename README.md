@@ -47,6 +47,12 @@ To run the app-list encoding regression test:
 dotnet run --project tests\AppListEncoding
 ```
 
+To run the per-device settings regression test:
+
+```powershell
+dotnet run --project tests\AppSettingsPerDevice
+```
+
 ## Portable build
 
 ```powershell
@@ -79,7 +85,7 @@ Note: **a self-signed certificate does not satisfy Smart App Control** — SAC o
 
 ## Settings
 
-`settings.json` is created next to the executable on first run:
+Settings are stored under `%LOCALAPPDATA%\ZenDroid`. `settings.json` contains shared tool paths and initial defaults; preferences are saved separately in `Devices\device-<escaped-adb-serial>.json` for each device. A legacy `settings.json` next to the executable is imported on first run.
 
 | Key | Description |
 | --- | --- |
