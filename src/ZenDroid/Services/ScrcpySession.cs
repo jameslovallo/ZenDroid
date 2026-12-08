@@ -3,10 +3,10 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using ScrcpyLauncher.Interop;
-using ScrcpyLauncher.Models;
+using ZenDroid.Interop;
+using ZenDroid.Models;
 
-namespace ScrcpyLauncher.Services;
+namespace ZenDroid.Services;
 
 /// <summary>
 /// One scrcpy process mirroring a single app on its own flexible virtual display
@@ -27,7 +27,7 @@ public sealed partial class ScrcpySession : INotifyPropertyChanged
         Serial = serial;
         CaptureMouse = captureMouse;
         DisplayDpi = displayDpi;
-        WindowTitle = $"ScrcpyLauncher-{Guid.NewGuid():N}";
+        WindowTitle = $"ZenDroid-{Guid.NewGuid():N}";
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

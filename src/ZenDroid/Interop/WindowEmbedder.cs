@@ -1,6 +1,6 @@
-using static ScrcpyLauncher.Interop.NativeMethods;
+using static ZenDroid.Interop.NativeMethods;
 
-namespace ScrcpyLauncher.Interop;
+namespace ZenDroid.Interop;
 
 /// <summary>Positions scrcpy's borderless owned window over the host area without reparenting it.</summary>
 internal static class WindowEmbedder

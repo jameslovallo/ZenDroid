@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 
-namespace ScrcpyLauncher.Services;
+namespace ZenDroid.Services;
 
 /// <summary>
 /// Fetches application icons. Icons are rendered on the device by a small dex helper
@@ -12,8 +12,8 @@ namespace ScrcpyLauncher.Services;
 /// </summary>
 public sealed partial class IconService : IDisposable
 {
-    private const string RemoteJar = "/data/local/tmp/scrcpylauncher-iconhelper.jar";
-    private const string RemoteDir = "/data/local/tmp/scrcpylauncher-icons";
+    private const string RemoteJar = "/data/local/tmp/zendroid-iconhelper.jar";
+    private const string RemoteDir = "/data/local/tmp/zendroid-icons";
     private const int IconSize = 96;
     private const int BatchSize = 40;
 
@@ -32,7 +32,7 @@ public sealed partial class IconService : IDisposable
         {
             Timeout = TimeSpan.FromSeconds(20),
         };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) ScrcpyLauncher");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) ZenDroid");
     }
 
     /// <summary>Clears the "no icon available" memory so the next load retries those packages.</summary>
@@ -103,7 +103,7 @@ public sealed partial class IconService : IDisposable
 
                 if (ok.Count > 0)
                 {
-                    var temp = Path.Combine(Path.GetTempPath(), "scrcpylauncher-icons-" + Guid.NewGuid().ToString("N"));
+                    var temp = Path.Combine(Path.GetTempPath(), "zendroid-icons-" + Guid.NewGuid().ToString("N"));
                     try
                     {
                         await ProcessRunner.RunAsync(adb, ["-s", serial, "pull", remote, temp], ct);
@@ -186,7 +186,7 @@ public sealed partial class IconService : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScrcpyLauncher", "IconCache");
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZenDroid", "IconCache");
         }
     }
 

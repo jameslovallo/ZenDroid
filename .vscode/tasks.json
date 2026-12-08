@@ -23,7 +23,7 @@
             "command": "dotnet",
             "args": [
                 "build",
-                "${workspaceFolder}/src/ScrcpyLauncher/ScrcpyLauncher.csproj",
+                "${workspaceFolder}/src/ZenDroid/ZenDroid.csproj",
                 "-c",
                 "Debug",
                 "-p:Platform=x64",
@@ -39,7 +39,7 @@
             "command": "dotnet",
             "args": [
                 "build",
-                "${workspaceFolder}/src/ScrcpyLauncher/ScrcpyLauncher.csproj",
+                "${workspaceFolder}/src/ZenDroid/ZenDroid.csproj",
                 "-c",
                 "Release",
                 "-p:Platform=x64",
@@ -55,7 +55,7 @@
             "command": "dotnet",
             "args": [
                 "clean",
-                "${workspaceFolder}/src/ScrcpyLauncher/ScrcpyLauncher.csproj",
+                "${workspaceFolder}/src/ZenDroid/ZenDroid.csproj",
                 "-c",
                 "Debug",
                 "-p:Platform=x64",
@@ -70,7 +70,7 @@
             "command": "dotnet",
             "args": [
                 "clean",
-                "${workspaceFolder}/src/ScrcpyLauncher/ScrcpyLauncher.csproj",
+                "${workspaceFolder}/src/ZenDroid/ZenDroid.csproj",
                 "-c",
                 "Release",
                 "-p:Platform=x64",

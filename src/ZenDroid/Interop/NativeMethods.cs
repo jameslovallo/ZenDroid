@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace ScrcpyLauncher.Interop;
+namespace ZenDroid.Interop;
 
 internal static class NativeMethods
 {

@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 
-namespace ScrcpyLauncher.Models;
+namespace ZenDroid.Models;
 
 public sealed class AndroidApp : INotifyPropertyChanged
 {

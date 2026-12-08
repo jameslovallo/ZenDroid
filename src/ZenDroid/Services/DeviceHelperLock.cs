@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace ScrcpyLauncher.Services;
+namespace ZenDroid.Services;
 
 internal static class DeviceHelperLock
 {

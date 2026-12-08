@@ -1,8 +1,8 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using ScrcpyLauncher.Models;
+using ZenDroid.Models;
 
-namespace ScrcpyLauncher.Services;
+namespace ZenDroid.Services;
 
 /// <summary>Talks to adb/scrcpy to discover devices and installed apps.</summary>
 public sealed partial class AndroidDeviceService

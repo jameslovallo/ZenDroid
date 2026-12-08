@@ -1,4 +1,4 @@
-# Scrcpy Launcher
+# ZenDroid
 
 A portable WinUI 3 desktop app that mirrors individual Android apps with [scrcpy](https://github.com/Genymobile/scrcpy), embedded in a taskbar-style shell.
 
@@ -38,7 +38,7 @@ The layout is inspired by the Arc and Zen browsers:
 Requires the .NET 10 SDK.
 
 ```powershell
-dotnet run --project src\ScrcpyLauncher
+dotnet run --project src\ZenDroid
 ```
 
 To run the app-list encoding regression test:
@@ -50,18 +50,18 @@ dotnet run --project tests\AppListEncoding
 ## Portable build
 
 ```powershell
-.\publish.ps1                  # -> dist\win-x64\ScrcpyLauncher.exe
+.\publish.ps1                  # -> dist\win-x64\ZenDroid.exe
 .\publish.ps1 -Runtime win-arm64 -Zip
 ```
 
-The output is a single self-contained executable (.NET and Windows App SDK files are bundled), unpackaged, and needs no installer. Copy `ScrcpyLauncher.exe` anywhere and run it. Runtime files are extracted to the user's temporary .NET bundle cache when the app starts; the embedded icon and Android helper are extracted under `%LOCALAPPDATA%\ScrcpyLauncher\BundledAssets`.
+The output is a single self-contained executable (.NET and Windows App SDK files are bundled), unpackaged, and needs no installer. Copy `ZenDroid.exe` anywhere and run it. Runtime files are extracted to the user's temporary .NET bundle cache when the app starts; the embedded icon and Android helper are extracted under `%LOCALAPPDATA%\ZenDroid\BundledAssets`.
 
 ## Code signing
 
 `publish.ps1` can Authenticode-sign the distributed executable:
 
 ```powershell
-.\publish.ps1 -PfxPath C:\certs\scrcpy-launcher.pfx -PfxPassword 'secret'
+.\publish.ps1 -PfxPath C:\certs\zendroid.pfx -PfxPassword 'secret'
 .\publish.ps1 -CertificateThumbprint 0123456789ABCDEF0123456789ABCDEF01234567
 ```
 
@@ -70,7 +70,7 @@ Signatures use SHA-256 and are timestamped (override with `-TimestampUrl`). `sig
 A self-signed certificate is enough for local tooling that checks Authenticode (and to test the pipeline):
 
 ```powershell
-$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Scrcpy Launcher Dev' `
+$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=ZenDroid Dev' `
     -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddYears(2)
 .\publish.ps1 -CertificateThumbprint $cert.Thumbprint
 ```
@@ -113,7 +113,7 @@ scrcpy --serial=<id> --new-display=/<dpi> -x --no-vd-system-decorations --window
 - `--no-audio` disables audio forwarding. The app list comes from `scrcpy --list-apps` and is decoded as UTF-8, where `*` marks system apps. Closing a session (or the launcher) closes scrcpy gracefully, which removes the virtual display.
 - A separate `scrcpy --serial=<id> --no-video --no-window --no-control` process captures device audio, independently of app windows. The launcher starts it for the selected device and stops it when toggled off, when switching devices, or on exit.
 - The footer's cursor button starts an input-only session (`--no-video --no-audio -KMG`). The launcher embeds the resulting scrcpy window over the sidebar's **Input control** card and focuses it, so scrcpy's UHID mouse capture works as it does for a mirrored app. The session stays active until the button is toggled off, the device changes, or scrcpy exits. Press `Alt` to release the captured mouse.
-- The sidebar media card polls the active media-key session through the on-device helper and uses `cmd media_session dispatch` for playback controls. Artwork is cached under `%LOCALAPPDATA%\ScrcpyLauncher\MediaCache`.
+- The sidebar media card polls the active media-key session through the on-device helper and uses `cmd media_session dispatch` for playback controls. Artwork is cached under `%LOCALAPPDATA%\ZenDroid\MediaCache`.
 
 ### Wireless debugging (QR pairing)
 
@@ -127,11 +127,11 @@ The phone and PC must be on the same network, with **Wireless debugging** enable
 
 ### App icons
 
-Icons and active media metadata are read on the device. The launcher extracts its bundled `iconhelper.jar` (a small dex program, source in [tools/IconHelper](tools/IconHelper/Main.java)) under `%LOCALAPPDATA%\ScrcpyLauncher\BundledAssets`, pushes it to `/data/local/tmp`, and runs it with `app_process`, the same way scrcpy runs its server. The helper loads each app's resources, draws its icon (adaptive icons use the device's icon mask) to a 96 px PNG, and can retrieve the current media session and export its artwork; the launcher `adb pull`s the results.
+Icons and active media metadata are read on the device. The launcher extracts its bundled `iconhelper.jar` (a small dex program, source in [tools/IconHelper](tools/IconHelper/Main.java)) under `%LOCALAPPDATA%\ZenDroid\BundledAssets`, pushes it to `/data/local/tmp`, and runs it with `app_process`, the same way scrcpy runs its server. The helper loads each app's resources, draws its icon (adaptive icons use the device's icon mask) to a 96 px PNG, and can retrieve the current media session and export its artwork; the launcher `adb pull`s the results.
 
 If the device can't render an icon, the launcher uses the icon from the app's Play Store listing (`og:image`) instead. That request goes through the system proxy with your Windows credentials. Apps with no icon from either source keep a letter tile.
 
-Icons are cached in `IconCache\<serial>\` next to the executable, or in `%LOCALAPPDATA%\ScrcpyLauncher\IconCache` if that folder isn't writable. To refresh an icon, delete its file. **Reload apps** in the device menu also retries apps that previously had no icon.
+Icons are cached in `IconCache\<serial>\` next to the executable, or in `%LOCALAPPDATA%\ZenDroid\IconCache` if that folder isn't writable. To refresh an icon, delete its file. **Reload apps** in the device menu also retries apps that previously had no icon.
 
 To rebuild the helper, you need a JDK and `r8.jar` from Google Maven:
 

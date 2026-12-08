@@ -6,10 +6,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\..\src\ScrcpyLauncher\Models\DeviceInfo.cs" Link="DeviceInfo.cs" />
-    <Compile Include="..\..\src\ScrcpyLauncher\Services\AndroidDeviceService.cs" Link="AndroidDeviceService.cs" />
-    <Compile Include="..\..\src\ScrcpyLauncher\Services\AppSettings.cs" Link="AppSettings.cs" />
-    <Compile Include="..\..\src\ScrcpyLauncher\Services\ProcessRunner.cs" Link="ProcessRunner.cs" />
-    <Compile Include="..\..\src\ScrcpyLauncher\Services\ToolLocator.cs" Link="ToolLocator.cs" />
+    <Compile Include="..\..\src\ZenDroid\Models\DeviceInfo.cs" Link="DeviceInfo.cs" />
+    <Compile Include="..\..\src\ZenDroid\Services\AndroidDeviceService.cs" Link="AndroidDeviceService.cs" />
+    <Compile Include="..\..\src\ZenDroid\Services\AppSettings.cs" Link="AppSettings.cs" />
+    <Compile Include="..\..\src\ZenDroid\Services\ProcessRunner.cs" Link="ProcessRunner.cs" />
+    <Compile Include="..\..\src\ZenDroid\Services\ToolLocator.cs" Link="ToolLocator.cs" />
   </ItemGroup>
 </Project>

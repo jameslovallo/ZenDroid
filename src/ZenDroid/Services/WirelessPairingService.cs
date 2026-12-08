@@ -3,7 +3,7 @@ using System.Net.Sockets;
 using Makaretu.Dns;
 using QRCoder;
 
-namespace ScrcpyLauncher.Services;
+namespace ZenDroid.Services;
 
 /// <summary>Result of a successful QR-code wireless-debugging pairing.</summary>
 public sealed record WirelessPairingResult(
@@ -46,7 +46,7 @@ public sealed class WirelessPairingService : IDisposable
     }
 
     /// <summary>Random mDNS instance name encoded in the QR code.</summary>
-    public string ServiceName { get; } = $"scrcpy-launcher-{RandomNumber(6)}";
+    public string ServiceName { get; } = $"zendroid-{RandomNumber(6)}";
 
     /// <summary>Random pairing password encoded in the QR code.</summary>
     public string Password { get; } = RandomNumber(8);

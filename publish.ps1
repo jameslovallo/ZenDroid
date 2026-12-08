@@ -1,5 +1,5 @@
-# Builds a portable, self-contained single-file copy of Scrcpy Launcher into .\dist\<rid>.
-# No installer or runtime prerequisites; copy ScrcpyLauncher.exe anywhere and run it.
+# Builds a portable, self-contained single-file copy of ZenDroid into .\dist\<rid>.
+# No installer or runtime prerequisites; copy ZenDroid.exe anywhere and run it.
 # Optionally Authenticode-signs the launcher executable after publishing (see the signing parameters).
 param(
     [ValidateSet('win-x64', 'win-arm64')]
@@ -14,7 +14,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$project = Join-Path $PSScriptRoot 'src\ScrcpyLauncher\ScrcpyLauncher.csproj'
+$project = Join-Path $PSScriptRoot 'src\ZenDroid\ZenDroid.csproj'
 $output = Join-Path $PSScriptRoot "dist\$Runtime"
 $platform = if ($Runtime -eq 'win-arm64') { 'ARM64' } else { 'x64' }
 
@@ -45,7 +45,7 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
 
 if ($CertificateThumbprint -or $PfxPath) {
     $signtool = Get-SignToolPath
-    $file = Join-Path $output 'ScrcpyLauncher.exe'
+    $file = Join-Path $output 'ZenDroid.exe'
     if (-not (Test-Path $file)) { throw "Published executable not found: $file" }
 
     $signArgs = @('sign', '/fd', 'SHA256', '/td', 'SHA256', '/tr', $TimestampUrl)
@@ -59,14 +59,14 @@ if ($CertificateThumbprint -or $PfxPath) {
     $signArgs += $file
 
     & $signtool @signArgs
-    if ($LASTEXITCODE -ne 0) { throw "signtool failed for ScrcpyLauncher.exe ($LASTEXITCODE)" }
-    Write-Host "Signed: ScrcpyLauncher.exe"
+    if ($LASTEXITCODE -ne 0) { throw "signtool failed for ZenDroid.exe ($LASTEXITCODE)" }
+    Write-Host "Signed: ZenDroid.exe"
 }
 
 if ($Zip) {
-    $zipPath = Join-Path $PSScriptRoot "dist\ScrcpyLauncher-$Runtime.zip"
+    $zipPath = Join-Path $PSScriptRoot "dist\ZenDroid-$Runtime.zip"
     Compress-Archive -Path "$output\*" -DestinationPath $zipPath -Force
     Write-Host "Created $zipPath"
 }
 
-Write-Host "Portable build: $output\ScrcpyLauncher.exe"
+Write-Host "Portable build: $output\ZenDroid.exe"

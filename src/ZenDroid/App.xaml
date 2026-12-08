@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Application
-    x:Class="ScrcpyLauncher.App"
+    x:Class="ZenDroid.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
@@ -15,6 +15,8 @@
                 Color="{ThemeResource SystemAccentColor}" />
             <!--  Keep the title bar compact even though it hosts the device picker  -->
             <x:Double x:Key="TitleBarExpandedHeight">32</x:Double>
+            <!--  The default disabled fill makes the back button look focused; keep it transparent  -->
+            <SolidColorBrush x:Key="TitleBarBackButtonBackgroundDisabled" Color="Transparent" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

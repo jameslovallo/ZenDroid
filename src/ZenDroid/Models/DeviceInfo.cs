@@ -1,4 +1,4 @@
-namespace ScrcpyLauncher.Models;
+namespace ZenDroid.Models;
 
 public sealed class DeviceInfo
 {

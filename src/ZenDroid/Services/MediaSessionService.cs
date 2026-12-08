@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace ScrcpyLauncher.Services;
+namespace ZenDroid.Services;
 
 public sealed record MediaSnapshot(
     string Serial,
@@ -27,15 +27,15 @@ public sealed record MediaSnapshot(
 
 public sealed class MediaSessionService
 {
-    private const string RemoteJar = "/data/local/tmp/scrcpylauncher-iconhelper.jar";
-    private const string RemoteArtwork = "/data/local/tmp/scrcpylauncher-media-art.png";
+    private const string RemoteJar = "/data/local/tmp/zendroid-iconhelper.jar";
+    private const string RemoteArtwork = "/data/local/tmp/zendroid-media-art.png";
     private const int SnapshotFieldCount = 11;
 
     private readonly string? _adbPath;
     private readonly string _helperJar = BundledAssets.IconHelperJarPath;
     private readonly string _cacheRoot = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "ScrcpyLauncher",
+        "ZenDroid",
         "MediaCache");
     private readonly ConcurrentDictionary<string, byte> _helperPushed = new();
     private readonly ConcurrentDictionary<string, string> _artworkByMedia = new();
@@ -134,7 +134,7 @@ public sealed class MediaSessionService
 
     private async Task<string> PullArtworkAsync(string adb, string serial, CancellationToken cancellationToken)
     {
-        var tempPath = Path.Combine(Path.GetTempPath(), $"scrcpylauncher-media-{Guid.NewGuid():N}.png");
+        var tempPath = Path.Combine(Path.GetTempPath(), $"zendroid-media-{Guid.NewGuid():N}.png");
         try
         {
             var pull = await ProcessRunner.RunAsync(adb, (string[])["-s", serial, "pull", RemoteArtwork, tempPath], cancellationToken);

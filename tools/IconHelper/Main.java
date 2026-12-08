@@ -8,8 +8,8 @@ import java.util.Base64;
 /**
  * Renders Android application icons and reads the active media session on the device.
  *
- * Run with: CLASSPATH=/data/local/tmp/scrcpylauncher-iconhelper.jar app_process / Main OUT_DIR SIZE PKG...
- * Or: CLASSPATH=/data/local/tmp/scrcpylauncher-iconhelper.jar app_process / Main media snapshot ART_FILE
+ * Run with: CLASSPATH=/data/local/tmp/zendroid-iconhelper.jar app_process / Main OUT_DIR SIZE PKG...
+ * Or: CLASSPATH=/data/local/tmp/zendroid-iconhelper.jar app_process / Main media snapshot ART_FILE
  * Prints "OK pkg" or "FAIL pkg reason" for every package.
  *
  * Written against JDK classes only (Android framework APIs are reached via reflection)

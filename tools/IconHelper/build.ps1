@@ -3,7 +3,7 @@
 #   https://dl.google.com/android/maven2/com/android/tools/r8/<version>/r8-<version>.jar
 param(
     [string]$R8Jar = "$env:LOCALAPPDATA\r8\r8.jar",
-    [string]$Output = "$PSScriptRoot\..\..\src\ScrcpyLauncher\Assets\iconhelper.jar"
+    [string]$Output = "$PSScriptRoot\..\..\src\ZenDroid\Assets\iconhelper.jar"
 )
 $ErrorActionPreference = 'Stop'
 

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace ScrcpyLauncher.Interop;
+namespace ZenDroid.Interop;
 
 /// <summary>
 /// Ctrl+key shortcuts that also work while an embedded scrcpy window has keyboard focus

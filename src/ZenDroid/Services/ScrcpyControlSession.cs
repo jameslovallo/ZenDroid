@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using ScrcpyLauncher.Interop;
+using ZenDroid.Interop;
 
-namespace ScrcpyLauncher.Services;
+namespace ZenDroid.Services;
 
 /// <summary>
 /// Input-only scrcpy session (<c>--no-video --no-audio -KMG</c>). Its window exists only to receive

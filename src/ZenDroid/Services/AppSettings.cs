@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace ScrcpyLauncher.Services;
+namespace ZenDroid.Services;
 
 /// <summary>Settings stored in settings.json next to the executable, keeping the app portable.</summary>
 public sealed class AppSettings

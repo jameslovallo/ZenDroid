@@ -6,8 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\..\src\ScrcpyLauncher\Services\DeviceHelperLock.cs" Link="DeviceHelperLock.cs" />
-    <Compile Include="..\..\src\ScrcpyLauncher\Services\MediaSessionService.cs" Link="MediaSessionService.cs" />
-    <Compile Include="..\..\src\ScrcpyLauncher\Services\ProcessRunner.cs" Link="ProcessRunner.cs" />
+    <Compile Include="..\..\src\ZenDroid\Services\BundledAssets.cs" Link="BundledAssets.cs" />
+    <Compile Include="..\..\src\ZenDroid\Services\DeviceHelperLock.cs" Link="DeviceHelperLock.cs" />
+    <Compile Include="..\..\src\ZenDroid\Services\MediaSessionService.cs" Link="MediaSessionService.cs" />
+    <Compile Include="..\..\src\ZenDroid\Services\ProcessRunner.cs" Link="ProcessRunner.cs" />
   </ItemGroup>
 </Project>

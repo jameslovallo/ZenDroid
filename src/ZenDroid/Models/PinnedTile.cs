@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using Microsoft.UI.Xaml;
 
-namespace ScrcpyLauncher.Models;
+namespace ZenDroid.Models;
 
 /// <summary>A pinned app in the sidebar grid, with its active (on screen) state.</summary>
 public sealed class PinnedTile : INotifyPropertyChanged

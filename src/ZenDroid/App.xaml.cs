@@ -1,7 +1,7 @@
 using Microsoft.UI.Xaml;
-using ScrcpyLauncher.Interop;
+using ZenDroid.Interop;
 
-namespace ScrcpyLauncher;
+namespace ZenDroid;
 
 public partial class App : Application
 {

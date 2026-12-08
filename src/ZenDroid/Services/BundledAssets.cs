@@ -1,17 +1,17 @@
 using System.Security.Cryptography;
 
-namespace ScrcpyLauncher.Services;
+namespace ZenDroid.Services;
 
 internal static class BundledAssets
 {
     private static readonly object Gate = new();
     private static readonly string AssetRoot = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "ScrcpyLauncher",
+        "ZenDroid",
         "BundledAssets");
 
-    public static string AppIconPath => Extract("ScrcpyLauncher.Assets.AppIcon.ico", "AppIcon.ico");
-    public static string IconHelperJarPath => Extract("ScrcpyLauncher.Assets.iconhelper.jar", "iconhelper.jar");
+    public static string AppIconPath => Extract("ZenDroid.Assets.AppIcon.ico", "AppIcon.ico");
+    public static string IconHelperJarPath => Extract("ZenDroid.Assets.iconhelper.jar", "iconhelper.jar");
 
     private static string Extract(string resourceName, string fileName)
     {

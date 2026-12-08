@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 
-namespace ScrcpyLauncher.Services;
+namespace ZenDroid.Services;
 
 internal sealed record ProcessResult(int ExitCode, string StandardOutput, string StandardError)
 {

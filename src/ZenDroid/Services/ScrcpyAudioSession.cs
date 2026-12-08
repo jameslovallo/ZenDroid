@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 
-namespace ScrcpyLauncher.Services;
+namespace ZenDroid.Services;
 
 public sealed class ScrcpyAudioSession(string serial)
 {

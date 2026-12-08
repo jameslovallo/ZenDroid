@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Window
-    x:Class="ScrcpyLauncher.MainWindow"
+    x:Class="ZenDroid.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:models="using:ScrcpyLauncher.Models"
-    xmlns:services="using:ScrcpyLauncher.Services"
-    Title="Scrcpy Launcher">
+    xmlns:models="using:ZenDroid.Models"
+    xmlns:services="using:ZenDroid.Services"
+    Title="ZenDroid">
 
     <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>

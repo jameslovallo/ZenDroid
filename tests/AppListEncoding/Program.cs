@@ -1,5 +1,5 @@
 using System.Text;
-using ScrcpyLauncher.Services;
+using ZenDroid.Services;
 
 if (args.Contains("--list-apps"))
 {
@@ -33,7 +33,7 @@ Console.WriteLine("App list UTF-8 decoding passed.");
 
 static string CodePoints(string text) => string.Join(" ", text.Select(ch => $"U+{(int)ch:X4}"));
 
-namespace ScrcpyLauncher.Models
+namespace ZenDroid.Models
 {
     public sealed record AndroidApp(string Name, string Package, bool IsSystem);
 }
