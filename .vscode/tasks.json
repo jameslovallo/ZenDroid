@@ -49,11 +49,12 @@
         },
         {
             "label": "Publish (portable x64 + ARM64)",
-            "detail": "Publishes self-contained executables for both supported Windows architectures.",
+            "detail": "Publishes both architectures locally, then pushes the version tag to trigger the signed GitHub release.",
             "dependsOrder": "sequence",
             "dependsOn": [
                 "Publish (portable win-x64)",
-                "Publish (portable win-arm64)"
+                "Publish (portable win-arm64)",
+                "Push release tag"
             ],
             "problemMatcher": []
         },
@@ -84,6 +85,19 @@
                 "${workspaceFolder}/publish.ps1",
                 "-Runtime",
                 "win-arm64"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Push release tag",
+            "type": "process",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/release.ps1"
             ],
             "problemMatcher": []
         }

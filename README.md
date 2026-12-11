@@ -48,7 +48,7 @@ To create a portable build:
 
 The default output is `dist\win-x64\ZenDroid.exe`. The published executable includes the .NET and Windows App SDK runtime; `scrcpy` and `adb` remain separate requirements.
 
-GitHub releases are created when a version tag is pushed. The first release is `v1.0.0`; for each subsequent release, increase the `<Version>` in `ZenDroid.csproj` by `0.0.1` and push the matching tag (for example, `v1.0.1`). The workflow checks the version sequence and attaches only the x64 and ARM64 `.exe` files.
+To create a GitHub release, update the `<Version>` in `ZenDroid.csproj` (the first release is `1.0.0`; each subsequent release increments it by `0.0.1`), commit the change, then run the VS Code task **Publish (portable x64 + ARM64)**. After both local builds succeed, the task pushes the matching `v<Version>` tag; GitHub Actions validates the version, signs both executables, and attaches only the x64 and ARM64 `.exe` files. The task requires a clean Git working tree and a configured, push-accessible `origin` remote.
 
 ## Technical overview
 
