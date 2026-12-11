@@ -84,6 +84,8 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <!--  Search: filter apps, or press Enter with no match to search the web  -->
@@ -285,10 +287,73 @@
                     </ListView.ItemTemplate>
                 </ListView>
 
+                <TextBlock
+                    x:Name="ChromeTabsHeader"
+                    Grid.Row="4"
+                    Margin="4,0"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="Chrome tabs"
+                    Visibility="Collapsed" />
+
+                <ListView
+                    x:Name="ChromeTabsList"
+                    Grid.Row="5"
+                    Margin="-4,0"
+                    MaxHeight="144"
+                    AutomationProperties.Name="Chrome tabs"
+                    IsItemClickEnabled="True"
+                    ItemClick="ChromeTabsList_ItemClick"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                    SelectionMode="None"
+                    Visibility="Collapsed">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:ChromeTabItem">
+                            <Grid Padding="6,5" ColumnSpacing="10" AutomationProperties.Name="{x:Bind AccessibilityName}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border
+                                    Background="{ThemeResource AccentFillColorSecondaryBrush}"
+                                    CornerRadius="4"
+                                    IsHitTestVisible="False"
+                                    Visibility="{x:Bind ActiveVisibility}" />
+                                <Grid Width="20" Height="20">
+                                    <Border
+                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        CornerRadius="4">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="11"
+                                            Text="{x:Bind Initial}" />
+                                    </Border>
+                                    <Image Source="{x:Bind Favicon}" />
+                                </Grid>
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Text="{x:Bind Title}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap"
+                                    ToolTipService.ToolTip="{x:Bind Url}" />
+                                <TextBlock
+                                    Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind ActiveLabel}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
                 <!--  Input-only control surface (embedded scrcpy window), below running apps  -->
                 <Border
                     x:Name="ControlCard"
-                    Grid.Row="4"
+                    Grid.Row="6"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -314,13 +379,13 @@
 
                 <InfoBar
                     x:Name="StatusBar"
-                    Grid.Row="5"
+                    Grid.Row="7"
                     IsClosable="True"
                     IsOpen="False" />
 
                 <Border
                     x:Name="MediaCard"
-                    Grid.Row="6"
+                    Grid.Row="8"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -419,7 +484,7 @@
                 </Border>
 
                 <!--  Footer: settings and audio (left), and fullscreen (right)  -->
-                <Grid Grid.Row="7">
+                <Grid Grid.Row="9">
                     <Grid.Resources>
                         <!--  All footer icons are Fluent System Icons on a 24-unit canvas, rendered at the same size  -->
                         <Style x:Key="FooterIconStyle" TargetType="Viewbox">
@@ -586,6 +651,17 @@
                             HorizontalAlignment="Center"
                             Padding="36,24,36,36"
                             Spacing="4">
+                            <CheckBox x:Name="ChromeTabsToggle">
+                                <StackPanel Spacing="2">
+                                    <TextBlock
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="Show Chrome tabs in the sidebar" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Text="Reads tab titles and favicons through Chrome's ADB debugging connection and updates when tabs change."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </CheckBox>
                             <TextBlock
                                 Margin="0,0,0,8"
                                 Style="{StaticResource BodyStrongTextBlockStyle}"

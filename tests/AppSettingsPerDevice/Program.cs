@@ -18,6 +18,7 @@ try
     var deviceSettings = AppSettings.Load(appDataDirectory);
     deviceSettings.LoadForDevice(usbSerial, appDataDirectory);
     deviceSettings.PinnedApps = ["com.example.usb"];
+    deviceSettings.ShowChromeTabs = true;
     deviceSettings.Save();
     deviceSettings.LoadForDevice(wirelessSerial, appDataDirectory);
     deviceSettings.PinnedApps = ["com.example.wireless"];
@@ -38,10 +39,13 @@ try
     deviceSettings.LoadForDevice(usbSerial, appDataDirectory);
     var loadedUsbApp = deviceSettings.PinnedApps.Single();
     var loadedUsbScrcpyPath = deviceSettings.ScrcpyPath;
+    var loadedUsbChromeTabsSetting = deviceSettings.ShowChromeTabs;
     deviceSettings.LoadForDevice(wirelessSerial, appDataDirectory);
     var loadedWirelessApp = deviceSettings.PinnedApps.Single();
     if (loadedUsbApp != "com.example.usb" || loadedWirelessApp != "com.example.wireless")
         throw new Exception("Device settings were not persisted independently.");
+    if (!loadedUsbChromeTabsSetting || deviceSettings.ShowChromeTabs)
+        throw new Exception("The Chrome tabs setting was not persisted independently per device.");
     if (loadedUsbScrcpyPath != "updated-scrcpy" || deviceSettings.ScrcpyPath != "updated-scrcpy")
         throw new Exception("Shared tool configuration was not retained when loading device settings.");
 }

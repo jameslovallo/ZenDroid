@@ -27,6 +27,7 @@ public sealed partial class MainWindow : Window
     private readonly AndroidDeviceService _deviceService;
     private readonly IconService _iconService;
     private readonly MediaSessionService _mediaSessionService;
+    private readonly ChromeTabService _chromeTabService;
     private readonly IntPtr _hwnd;
 
     private readonly List<DeviceInfo> _devices = [];
@@ -36,6 +37,7 @@ public sealed partial class MainWindow : Window
     private readonly ObservableCollection<AndroidApp> _suggestions = [];
     private readonly ObservableCollection<AndroidApp> _hiddenApps = [];
     private readonly ObservableCollection<AndroidApp> _installedApps = [];
+    private readonly ObservableCollection<ChromeTabItem> _chromeTabs = [];
     private readonly MenuFlyout _itemMenu = new() { ShouldConstrainToRootBounds = false };
     private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _layoutTimer;
     private readonly KeyboardShortcuts _shortcuts;
@@ -51,11 +53,13 @@ public sealed partial class MainWindow : Window
     private MediaSnapshot? _mediaSnapshot;
     private CancellationTokenSource? _appsCts;
     private CancellationTokenSource? _mediaPollCts;
+    private CancellationTokenSource? _chromeTabsCts;
     private ScrcpySession? _current;
     private bool _audioCaptureEnabled = true;
     private bool _syncingSelection;
     private bool _searchFocusFromUser;
     private bool _settingsOpen;
+    private bool _syncingChromeTabsToggle;
     private bool _isFullscreen;
     private RectInt32? _windowedBounds;
     private bool _wasMaximized;
@@ -68,6 +72,7 @@ public sealed partial class MainWindow : Window
         _deviceService = new AndroidDeviceService(_settings);
         _iconService = new IconService(_deviceService.AdbPath);
         _mediaSessionService = new MediaSessionService(_deviceService.AdbPath);
+        _chromeTabService = new ChromeTabService(_deviceService.AdbPath);
         _hwnd = WindowNative.GetWindowHandle(this);
 
         ApplyTheme();
@@ -89,6 +94,10 @@ public sealed partial class MainWindow : Window
         SearchBox.ItemsSource = _suggestions;
         HiddenAppsList.ItemsSource = _hiddenApps;
         InstalledAppsList.ItemsSource = _installedApps;
+        ChromeTabsList.ItemsSource = _chromeTabs;
+        ChromeTabsToggle.IsChecked = _settings.ShowChromeTabs;
+        ChromeTabsToggle.Checked += ChromeTabsToggle_Changed;
+        ChromeTabsToggle.Unchecked += ChromeTabsToggle_Changed;
         SearchBox.GettingFocus += (_, args) => _searchFocusFromUser = args.InputDevice is FocusInputDeviceKind.Mouse or FocusInputDeviceKind.Touch or FocusInputDeviceKind.Pen;
         _itemMenu.Opening += ItemMenu_Opening;
 
@@ -193,8 +202,13 @@ public sealed partial class MainWindow : Window
         if (Math.Abs(AppTitleText.Margin.Left - indent) > 0.5) AppTitleText.Margin = new Thickness(indent, 0, 0, 0);
     }
 
-    private void UpdateAppTitle() =>
-        AppTitleText.Text = _settingsOpen ? "Settings" : _current?.Name ?? string.Empty;
+    private void UpdateAppTitle()
+    {
+        var title = _current?.Name ?? string.Empty;
+        if (_current?.App.Package == ChromeTabService.ChromePackage)
+            title = _chromeTabs.FirstOrDefault(tab => tab.IsActive)?.Title ?? title;
+        AppTitleText.Text = _settingsOpen ? "Settings" : title;
+    }
 
     private void DeviceMenu_Opening(object? sender, object e)
     {
@@ -514,10 +528,12 @@ public sealed partial class MainWindow : Window
             }
         }
         _device = device;
+        SetChromeTabsToggle(_settings.ShowChromeTabs);
         UpdateControlButton();
         ToolTipService.SetToolTip(DeviceButton, device?.Display ?? "No device");
         DeviceNameText.Text = device?.Name ?? "No device";
         DeviceStatusDot.Visibility = device is { IsReady: true } ? Visibility.Collapsed : Visibility.Visible;
+        StartChromeTabsWatcher();
         StartMediaPolling();
         await SyncAudioCaptureSessionAsync();
         if (changed || _allApps.Count == 0) await LoadAppsAsync();
@@ -591,6 +607,57 @@ public sealed partial class MainWindow : Window
               current.Actions == next.Actions &&
               current.HasArtwork == next.HasArtwork &&
               current.ArtworkPath == next.ArtworkPath;
+
+    private void ChromeTabsToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_syncingChromeTabsToggle) return;
+        _settings.ShowChromeTabs = ChromeTabsToggle.IsChecked == true;
+        _settings.Save();
+        StartChromeTabsWatcher();
+    }
+
+    private void SetChromeTabsToggle(bool enabled)
+    {
+        _syncingChromeTabsToggle = true;
+        ChromeTabsToggle.IsChecked = enabled;
+        _syncingChromeTabsToggle = false;
+    }
+
+    private void StartChromeTabsWatcher()
+    {
+        _chromeTabsCts?.Cancel();
+        _chromeTabsCts = null;
+        _chromeTabs.Clear();
+        UpdateAppTitle();
+
+        var enabled = _settings.ShowChromeTabs;
+        ChromeTabsHeader.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+        ChromeTabsList.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+        if (!enabled || _device is not { IsReady: true } device || _deviceService.AdbPath is null) return;
+
+        var cts = _chromeTabsCts = new CancellationTokenSource();
+        _ = _chromeTabService.WatchAsync(device.Serial, tabs => DispatcherQueue.TryEnqueue(() =>
+        {
+            if (cts.IsCancellationRequested || !_settings.ShowChromeTabs || _device?.Serial != device.Serial) return;
+            if (_chromeTabs.Select(item => item.Tab).SequenceEqual(tabs)) return;
+            _chromeTabs.Clear();
+            foreach (var tab in tabs) _chromeTabs.Add(new ChromeTabItem(tab));
+            UpdateAppTitle();
+        }), cts.Token);
+    }
+
+    private async void ChromeTabsList_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is not ChromeTabItem item || _device is not { IsReady: true } device) return;
+        try
+        {
+            await _chromeTabService.OpenTabAsync(device.Serial, item.Tab);
+        }
+        catch (Exception ex)
+        {
+            ShowStatus("Could not open Chrome tab", ex.Message, InfoBarSeverity.Warning);
+        }
+    }
 
     private void UpdateMediaCard(MediaSnapshot? snapshot)
     {
@@ -1522,6 +1589,7 @@ public sealed partial class MainWindow : Window
     private void OnClosed(object sender, WindowEventArgs args)
     {
         _layoutTimer.Stop();
+        _chromeTabsCts?.Cancel();
         _shortcuts.Dispose();
         _pairingCts?.Cancel();
         _pairingCts = null;

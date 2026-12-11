@@ -35,6 +35,9 @@ public sealed class AppSettings
     /// <summary>When true, every system app is listed instead of only the allowlisted ones.</summary>
     public bool ShowAllSystemApps { get; set; }
 
+    /// <summary>When true, open Chrome tabs are shown in the sidebar.</summary>
+    public bool ShowChromeTabs { get; set; }
+
     /// <summary>System packages that are still shown in the app list.</summary>
     public List<string> SystemAppAllowlist { get; set; } =
     [
@@ -148,6 +151,7 @@ public sealed class AppSettings
         CaptureMouseApps = other.CaptureMouseApps;
         HiddenApps = other.HiddenApps;
         ShowAllSystemApps = other.ShowAllSystemApps;
+        ShowChromeTabs = other.ShowChromeTabs;
         SystemAppAllowlist = other.SystemAppAllowlist;
     }
 }
