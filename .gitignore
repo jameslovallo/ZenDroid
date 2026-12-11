@@ -5,3 +5,7 @@ dist-single/
 .vs/
 *.user
 IconCache/
+# Never commit signing keys or exported secrets
+*.pfx
+*.p12
+*.base64
