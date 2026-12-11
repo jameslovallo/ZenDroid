@@ -2,14 +2,12 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Rebuild (clean + Debug + Release)",
-            "detail": "Cleans both configurations, then builds the app from source in Debug and Release.",
+            "label": "Build Debug (x64 + ARM64)",
+            "detail": "Builds the app in Debug for both supported Windows architectures.",
             "dependsOrder": "sequence",
             "dependsOn": [
-                "Clean (Debug)",
-                "Clean (Release)",
-                "Build (Debug)",
-                "Build (Release)"
+                "Build Debug (x64)",
+                "Build Debug (ARM64)"
             ],
             "group": {
                 "kind": "build",
@@ -18,7 +16,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Build (Debug)",
+            "label": "Build Debug (x64)",
             "type": "process",
             "command": "dotnet",
             "args": [
@@ -34,15 +32,15 @@
             "group": "build"
         },
         {
-            "label": "Build (Release)",
+            "label": "Build Debug (ARM64)",
             "type": "process",
             "command": "dotnet",
             "args": [
                 "build",
                 "${workspaceFolder}/src/ZenDroid/ZenDroid.csproj",
                 "-c",
-                "Release",
-                "-p:Platform=x64",
+                "Debug",
+                "-p:Platform=ARM64",
                 "-v:m",
                 "-nologo"
             ],
@@ -50,38 +48,17 @@
             "group": "build"
         },
         {
-            "label": "Clean (Debug)",
-            "type": "process",
-            "command": "dotnet",
-            "args": [
-                "clean",
-                "${workspaceFolder}/src/ZenDroid/ZenDroid.csproj",
-                "-c",
-                "Debug",
-                "-p:Platform=x64",
-                "-v:m",
-                "-nologo"
-            ],
-            "problemMatcher": []
-        },
-        {
-            "label": "Clean (Release)",
-            "type": "process",
-            "command": "dotnet",
-            "args": [
-                "clean",
-                "${workspaceFolder}/src/ZenDroid/ZenDroid.csproj",
-                "-c",
-                "Release",
-                "-p:Platform=x64",
-                "-v:m",
-                "-nologo"
+            "label": "Publish (portable x64 + ARM64)",
+            "detail": "Publishes self-contained executables for both supported Windows architectures.",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Publish (portable win-x64)",
+                "Publish (portable win-arm64)"
             ],
             "problemMatcher": []
         },
         {
             "label": "Publish (portable win-x64)",
-            "detail": "Runs publish.ps1: single-file self-contained Release build into dist/win-x64.",
             "type": "process",
             "command": "powershell",
             "args": [
@@ -92,6 +69,21 @@
                 "${workspaceFolder}/publish.ps1",
                 "-Runtime",
                 "win-x64"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Publish (portable win-arm64)",
+            "type": "process",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/publish.ps1",
+                "-Runtime",
+                "win-arm64"
             ],
             "problemMatcher": []
         }

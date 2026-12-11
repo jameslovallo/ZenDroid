@@ -48,6 +48,8 @@ To create a portable build:
 
 The default output is `dist\win-x64\ZenDroid.exe`. The published executable includes the .NET and Windows App SDK runtime; `scrcpy` and `adb` remain separate requirements.
 
+GitHub releases are created when a version tag is pushed. The first release is `v1.0.0`; for each subsequent release, increase the `<Version>` in `ZenDroid.csproj` by `0.0.1` and push the matching tag (for example, `v1.0.1`). The workflow checks the version sequence and attaches only the x64 and ARM64 `.exe` files.
+
 ## Technical overview
 
 ZenDroid is a WinUI 3 desktop shell built around [scrcpy](https://github.com/Genymobile/scrcpy) and Android Debug Bridge (`adb`). Android apps continue to run on your device, each in its own virtual display and scrcpy session; ZenDroid hosts those sessions in one window and lets you select them from its sidebar. USB and Android Wireless debugging provide the connection; QR pairing helps set up the wireless option.
