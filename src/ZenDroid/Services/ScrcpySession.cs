@@ -77,27 +77,27 @@ public sealed partial class ScrcpySession : INotifyPropertyChanged
 
     /// <summary>scrcpy command-line arguments (excluding user extras) for this session.</summary>
     public IReadOnlyList<string> BuildArguments() =>
-    [
-        .. CaptureMouse ? ["-M"] : Array.Empty<string>(),
-        $"--serial={Serial}",
-        // Start at the host viewport size; the flex display (-x) follows later window resizes.
-        ScrcpyDisplayArguments.BuildNewDisplayArgument(DisplayWidth, DisplayHeight, DisplayDpi),
-        "-x",
-        "--no-vd-system-decorations",
-        "--window-borderless",
-        $"--window-title={WindowTitle}",
-        $"--start-app={App.Package}",
-        // Start off-screen so the window doesn't flash before it is embedded.
-        "--window-x=-20000",
-        "--window-y=-20000",
-        // Keyboard: simulated physical keyboard (UHID).
-        "-K",
-        // Audio is never forwarded.
-        "--no-audio",
-        // Right click forwarded, middle = HOME, 4th (mouse back) = BACK, 5th = notifications;
-        // with Shift: the scrcpy defaults.
-        "--mouse-bind=+hbn:bhsn",
-    ];
+        (string[])[
+            .. CaptureMouse ? ["-M"] : Array.Empty<string>(),
+            $"--serial={Serial}",
+            // Start at the host viewport size; the flex display (-x) follows later window resizes.
+            ScrcpyDisplayArguments.BuildNewDisplayArgument(DisplayWidth, DisplayHeight, DisplayDpi),
+            "-x",
+            "--no-vd-system-decorations",
+            "--window-borderless",
+            $"--window-title={WindowTitle}",
+            $"--start-app={App.Package}",
+            // Start off-screen so the window doesn't flash before it is embedded.
+            "--window-x=-20000",
+            "--window-y=-20000",
+            // Keyboard: simulated physical keyboard (UHID).
+            "-K",
+            // Audio is never forwarded.
+            "--no-audio",
+            // Right click forwarded, middle = HOME, 4th (mouse back) = BACK, 5th = notifications;
+            // with Shift: the scrcpy defaults.
+            "--mouse-bind=+hbn:bhsn",
+        ];
 
     public void Start(string scrcpyPath, IEnumerable<string> extraArgs)
     {

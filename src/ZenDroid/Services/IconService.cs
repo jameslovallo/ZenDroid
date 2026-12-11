@@ -83,7 +83,7 @@ public sealed partial class IconService : IDisposable
         {
             if (!_helperPushed.ContainsKey(serial))
             {
-                var push = await ProcessRunner.RunAsync(adb, ["-s", serial, "push", _helperJar, RemoteJar], ct);
+                var push = await ProcessRunner.RunAsync(adb, (string[])["-s", serial, "push", _helperJar, RemoteJar], ct);
                 if (push.ExitCode != 0) return packages;
                 _helperPushed[serial] = 0;
             }
@@ -93,7 +93,7 @@ public sealed partial class IconService : IDisposable
                 var batch = packages.Skip(i).Take(BatchSize).ToList();
                 var remote = $"{RemoteDir}/{i / BatchSize}";
                 var run = await ProcessRunner.RunAsync(adb,
-                    ["-s", serial, "shell", $"rm -rf {remote}; CLASSPATH={RemoteJar} app_process / Main {remote} {IconSize} {string.Join(' ', batch)}"], ct);
+                    (string[])["-s", serial, "shell", $"rm -rf {remote}; CLASSPATH={RemoteJar} app_process / Main {remote} {IconSize} {string.Join(' ', batch)}"], ct);
 
                 var ok = new HashSet<string>(
                     run.StandardOutput.Split('\n', StringSplitOptions.TrimEntries)
@@ -106,7 +106,7 @@ public sealed partial class IconService : IDisposable
                     var temp = Path.Combine(Path.GetTempPath(), "zendroid-icons-" + Guid.NewGuid().ToString("N"));
                     try
                     {
-                        await ProcessRunner.RunAsync(adb, ["-s", serial, "pull", remote, temp], ct);
+                        await ProcessRunner.RunAsync(adb, (string[])["-s", serial, "pull", remote, temp], ct);
                         foreach (var pkg in batch.Where(ok.Contains))
                         {
                             var src = Path.Combine(temp, pkg + ".png");
@@ -125,7 +125,7 @@ public sealed partial class IconService : IDisposable
                 unresolved.AddRange(batch.Where(p => !ok.Contains(p)));
             }
 
-            await ProcessRunner.RunAsync(adb, ["-s", serial, "shell", $"rm -rf {RemoteDir}"], ct);
+            await ProcessRunner.RunAsync(adb, (string[])["-s", serial, "shell", $"rm -rf {RemoteDir}"], ct);
         }
         catch (OperationCanceledException)
         {

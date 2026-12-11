@@ -37,7 +37,6 @@ if (Test-Path $output) { Remove-Item $output -Recurse -Force }
 dotnet publish $project -c Release -r $Runtime -p:Platform=$platform `
     -p:PublishSingleFile=true `
     -p:IncludeNativeLibrariesForSelfExtract=true `
-    -p:IncludeAllContentForSelfExtract=true `
     -p:EnableCompressionInSingleFile=true `
     -p:DebugType=None -p:DebugSymbols=false `
     -o $output

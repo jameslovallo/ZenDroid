@@ -443,7 +443,7 @@ public sealed partial class MainWindow : Window
         if (session.DisplayId is not { } displayId || _deviceService.AdbPath is not { } adb) return;
         try
         {
-            await ProcessRunner.RunAsync(adb, ["-s", session.Serial, "shell", "input", "-d", displayId.ToString(), "keyevent", "KEYCODE_BACK"]);
+            await ProcessRunner.RunAsync(adb, (string[])["-s", session.Serial, "shell", "input", "-d", displayId.ToString(), "keyevent", "KEYCODE_BACK"]);
         }
         catch (Exception ex)
         {

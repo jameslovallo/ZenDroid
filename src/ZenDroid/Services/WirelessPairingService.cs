@@ -76,7 +76,7 @@ public sealed class WirelessPairingService : IDisposable
 
         progress?.Report($"Found your phone at {pairing.Address}. Pairing…");
         var pairResult = await ProcessRunner.RunAsync(
-            adbPath, ["pair", FormatEndPoint(pairing), Password], cancellationToken).ConfigureAwait(false);
+            adbPath, (string[])["pair", FormatEndPoint(pairing), Password], cancellationToken).ConfigureAwait(false);
         var pairOutput = pairResult.Combined.Trim();
         if (pairResult.ExitCode != 0 || !pairOutput.Contains("Successfully paired", StringComparison.OrdinalIgnoreCase))
         {
@@ -102,7 +102,7 @@ public sealed class WirelessPairingService : IDisposable
 
         progress?.Report($"Connecting to {connect}…");
         var connectResult = await ProcessRunner.RunAsync(
-            adbPath, ["connect", FormatEndPoint(connect)], cancellationToken).ConfigureAwait(false);
+            adbPath, (string[])["connect", FormatEndPoint(connect)], cancellationToken).ConfigureAwait(false);
         var connectOutput = connectResult.Combined.Trim();
         if (!connectOutput.Contains("connected", StringComparison.OrdinalIgnoreCase))
         {
@@ -272,7 +272,7 @@ public sealed class WirelessPairingService : IDisposable
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
         while (DateTime.UtcNow < deadline)
         {
-            var result = await ProcessRunner.RunAsync(adbPath, ["mdns", "services"], cancellationToken).ConfigureAwait(false);
+            var result = await ProcessRunner.RunAsync(adbPath, (string[])["mdns", "services"], cancellationToken).ConfigureAwait(false);
             foreach (var raw in result.StandardOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 if (!raw.Contains(ConnectServiceType, StringComparison.OrdinalIgnoreCase)) continue;

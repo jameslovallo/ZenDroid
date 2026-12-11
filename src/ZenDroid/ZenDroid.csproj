@@ -16,6 +16,8 @@
     <UseWinUI>true</UseWinUI>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Windows App SDK requires full extraction for single-file DLL side-by-side redirection. -->
+    <NoWarn>$(NoWarn);NETSDK1244</NoWarn>
 
     <!-- Portable: unpackaged, no installer, no runtime prerequisites. -->
     <WindowsPackageType>None</WindowsPackageType>

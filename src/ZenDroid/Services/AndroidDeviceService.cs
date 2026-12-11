@@ -22,7 +22,7 @@ public sealed partial class AndroidDeviceService
     public async Task<IReadOnlyList<DeviceInfo>> GetDevicesAsync(CancellationToken cancellationToken = default)
     {
         var adb = AdbPath ?? throw new InvalidOperationException("adb was not found on PATH (or next to scrcpy).");
-        var result = await ProcessRunner.RunAsync(adb, ["devices", "-l"], cancellationToken);
+        var result = await ProcessRunner.RunAsync(adb, (string[])["devices", "-l"], cancellationToken);
         if (result.ExitCode != 0) throw new InvalidOperationException($"adb devices failed: {result.StandardError.Trim()}");
         return ParseDevices(result.StandardOutput);
     }
@@ -82,7 +82,7 @@ public sealed partial class AndroidDeviceService
     private async Task<IReadOnlyList<AndroidApp>> GetAllAppsAsync(string serial, CancellationToken cancellationToken)
     {
         var scrcpy = ScrcpyPath ?? throw new InvalidOperationException("scrcpy was not found on PATH.");
-        var result = await ProcessRunner.RunAsync(scrcpy, [$"--serial={serial}", "--list-apps"], cancellationToken, Encoding.UTF8);
+        var result = await ProcessRunner.RunAsync(scrcpy, (string[])[$"--serial={serial}", "--list-apps"], cancellationToken, Encoding.UTF8);
         var apps = ParseApps(result.Combined);
         if (apps.Count == 0 && result.ExitCode != 0)
         {
